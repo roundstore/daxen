@@ -4,14 +4,16 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ROUND STORE</title>
+    <meta name="theme-color" content="#111111">
+    <meta name="description" content="DAXEN — 판매와 재고를 하나로 관리하는 커머스 운영 시스템.">
+    <title>DAXEN | Commerce Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <section class="auth-screen" id="auth-screen">
     <div class="auth-card">
-        <div class="auth-brand"><span class="auth-logo">R</span><span>ROUND STORE</span></div>
+        <div class="auth-brand"><span class="auth-logo">D</span><span>DAXEN</span></div>
         <p class="auth-eyebrow">SMART STORE MANAGEMENT</p>
         <h1 id="auth-title">매장 운영을 더 간편하게</h1>
         <p class="auth-description">상품, 재고, 판매를 한곳에서 관리하세요.</p>
@@ -28,19 +30,60 @@
             <input type="password" id="auth-password" placeholder="8자 이상" minlength="8" autocomplete="current-password" required>
             <button type="submit" class="auth-primary" id="auth-submit">로그인</button>
         </form>
+        <button type="button" class="text-button forgot-password" id="forgot-password">비밀번호를 잊으셨나요?</button>
 
         <p class="auth-message" id="auth-message" role="status"></p>
         <div class="auth-divider"><span>또는</span></div>
         <button type="button" class="auth-guest" id="start-guest">무료체험 시작하기</button>
-        <p class="auth-footnote">무료체험 데이터는 현재 브라우저 탭 세션에서만 임시 보관됩니다.</p>
+        <p class="auth-footnote">무료체험은 탭을 닫거나 체험을 종료하면 정리됩니다. 새로고침 중에는 데이터가 유지됩니다.</p>
     </div>
 </section>
+
+<div id="password-reset-panel" class="password-reset-panel" hidden>
+    <p class="auth-footnote">
+        이메일로 받은 6자리 인증번호와 새 비밀번호를 입력하세요.
+    </p>
+
+    <label for="reset-code">이메일 인증번호</label>
+    <input
+        type="text"
+        id="reset-code"
+        inputmode="numeric"
+        autocomplete="one-time-code"
+        maxlength="6"
+        placeholder="6자리 인증번호"
+    >
+
+    <label for="reset-new-password">새 비밀번호</label>
+    <input
+        type="password"
+        id="reset-new-password"
+        autocomplete="new-password"
+        placeholder="새 비밀번호"
+    >
+
+    <label for="reset-confirm-password">새 비밀번호 확인</label>
+    <input
+        type="password"
+        id="reset-confirm-password"
+        autocomplete="new-password"
+        placeholder="새 비밀번호 다시 입력"
+    >
+
+    <button type="button" class="primary-button" id="verify-reset-code">
+        인증하고 비밀번호 변경
+    </button>
+
+    <button type="button" class="text-button" id="cancel-password-reset">
+        취소
+    </button>
+</div>
 
 <div class="app" id="main-app">
     <aside class="sidebar">
         <div class="logo">
-            <div class="logo-icon">R</div>
-            <span>ROUND STORE</span>
+            <div class="logo-icon">D</div>
+            <span>DAXEN</span>
         </div>
 
         <p class="menu-title">MAIN MENU</p>
@@ -54,10 +97,10 @@
 
         <div class="sidebar-bottom">
             <div class="profile">
-                <div class="profile-icon">RS</div>
+                <div class="profile-icon">DX</div>
                 <div>
-                    <strong>ROUND STORE</strong>
-                    <small>FREE PLAN</small>
+                    <strong>DAXEN</strong>
+                    <small id="profile-plan-label">FREE PLAN</small>
                 </div>
             </div>
         </div>
@@ -72,6 +115,8 @@
 
             <div class="topbar-right">
                 <span class="status" id="account-status">● 시스템 정상 작동</span>
+                <button type="button" class="settings-button" id="convert-account-button">계정 만들기</button>
+                <button type="button" class="settings-button" id="open-settings">설정</button>
                 <button type="button" class="logout-button" id="logout-button">로그아웃</button>
             </div>
         </header>
@@ -79,22 +124,13 @@
         <section id="dashboard-section">
             <div class="welcome">
                 <div>
-                    <h2>Welcome to ROUND STORE 👋</h2>
+                    <h2>Welcome to DAXEN</h2>
                     <p>상품부터 재고, 판매까지 한곳에서 관리하세요.</p>
                 </div>
                 <div class="welcome-icon">📊</div>
             </div>
 
             <div class="stats">
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span id="estimated-sales-label">이번 달 예상 매출</span>
-                        <span class="stat-icon purple">₩</span>
-                    </div>
-                    <h2 id="total-sales">0원</h2>
-                    <small>현재 판매 속도 기준 월말 예상</small>
-                </div>
-
                 <div class="stat-card">
                     <div class="stat-top">
                         <span id="month-total-sales-label">이번 달 누적 매출</span>
@@ -106,11 +142,20 @@
 
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span id="estimated-profit-label">이번 달 예상 이익</span>
+                        <span id="all-total-sales-label">전체 누적 매출</span>
+                        <span class="stat-icon purple">₩</span>
+                    </div>
+                    <h2 id="total-sales">0원</h2>
+                    <small>전체 판매 기록 기준</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
+                        <span id="month-total-profit-label">이번 달 누적 이익</span>
                         <span class="stat-icon green">↗</span>
                     </div>
                     <h2 id="total-profit">0원</h2>
-                    <small>원가 기록이 있는 판매 기준</small>
+                    <small id="month-profit-note">원가 기록이 있는 판매 기준</small>
                 </div>
 
                 <div class="stat-card">
@@ -130,6 +175,18 @@
                     <h2 id="product-count">0개</h2>
                     <small>현재 등록된 상품 수</small>
                 </div>
+            </div>
+
+
+            <div class="panel chart-panel">
+                <div class="panel-header">
+                    <div>
+                        <h3>최근 7일 매출</h3>
+                        <p>FREE에서도 최근 7일 매출 흐름을 확인할 수 있습니다.</p>
+                    </div>
+                    <span class="plan-chip">FREE</span>
+                </div>
+                <div class="chart-container"><canvas id="sales-chart" aria-label="최근 7일 매출 그래프"></canvas></div>
             </div>
 
             <div class="content-grid" style="grid-template-columns: 1fr;">
@@ -296,7 +353,7 @@
         </section>
 
         <footer>
-            © 2026 ROUND STORE. All rights reserved.
+            © 2026 DAXEN. All rights reserved.
         </footer>
     </main>
 </div>
@@ -348,7 +405,82 @@
     </div>
 </div>
 
+
+<!-- 로그인 후 모드 선택 -->
+<div class="modal overlay-modal" id="mode-picker-modal" aria-hidden="true">
+  <div class="modal-box wide-modal">
+    <div class="modal-header">
+      <div><p class="eyebrow">CHOOSE YOUR WORKSPACE</p><h2>DAXEN을 어떤 방식으로 사용하시겠습니까?</h2></div>
+      <button class="close-button" type="button" id="close-mode-picker" aria-label="닫기">×</button>
+    </div>
+    <p class="modal-intro">운영 형태에 맞는 모드를 살펴보세요. 현재 구독 상태에 따라 실제 사용 가능한 기능이 달라집니다.</p>
+    <div class="mode-card-grid">
+      <article class="mode-card">
+        <span class="mode-kicker">FOR INDIVIDUAL SELLERS</span><h3>PRO</h3>
+        <p>개인 판매자와 소규모 온라인 쇼핑몰을 위한 고급 운영 환경.</p>
+        <ul><li>장기 매출 분석 및 성과 리포트</li><li>고급 상품·수익 분석</li><li>운영 자동화 및 맞춤 알림</li></ul>
+        <button type="button" class="outline-button mode-detail-button" data-mode="pro">PRO 자세히 보기</button>
+      </article>
+      <article class="mode-card featured-mode">
+        <span class="mode-kicker">FOR GROWING TEAMS</span><h3>BUSINESS</h3>
+        <p>팀과 사업체 단위로 여러 사용자가 함께 운영하는 환경.</p>
+        <ul><li>팀원 초대 및 역할별 권한</li><li>사업체 단위 데이터 공유</li><li>통합 운영 및 성과 관리</li></ul>
+        <button type="button" class="primary-button mode-detail-button" data-mode="business">BUSINESS 자세히 보기</button>
+      </article>
+    </div>
+    <div class="mode-footer"><span class="muted-note">PRO·BUSINESS 구독 및 결제 기능은 별도 연결 전까지 활성화되지 않습니다.</span><button type="button" class="text-button" id="continue-free">FREE로 계속 사용</button></div>
+  </div>
+</div>
+
+<!-- PRO / BUSINESS 설명 -->
+<div class="modal overlay-modal" id="mode-detail-modal" aria-hidden="true">
+  <div class="modal-box detail-modal">
+    <div class="modal-header"><div><p class="eyebrow" id="mode-detail-eyebrow">PLAN OVERVIEW</p><h2 id="mode-detail-title">PRO</h2></div><button class="close-button" type="button" id="close-mode-detail">×</button></div>
+    <p id="mode-detail-description" class="modal-intro"></p>
+    <ul id="mode-detail-features" class="detail-feature-list"></ul>
+    <div class="notice-box">현재 DAXEN에서는 FREE 기능을 이용할 수 있습니다. 유료 구독과 결제 시스템을 연결하기 전까지 PRO·BUSINESS 전용 기능은 잠겨 있습니다.</div>
+    <div class="modal-actions"><button type="button" class="outline-button" id="back-to-mode-picker">뒤로</button><button type="button" class="primary-button" id="select-mode">이 모드 선택</button></div>
+  </div>
+</div>
+
+<!-- 계정 설정 -->
+<div class="modal overlay-modal" id="settings-modal" aria-hidden="true">
+  <div class="modal-box settings-modal-box">
+    <div class="modal-header"><div><p class="eyebrow">ACCOUNT & DATA</p><h2>계정 설정</h2></div><button class="close-button" type="button" id="close-settings">×</button></div>
+    <div class="settings-section"><h3>계정</h3><p id="settings-email" class="settings-email">로그인 정보</p><div class="settings-row"><div><strong>사용 모드</strong><small id="settings-mode-label">FREE</small></div><button type="button" class="outline-button" id="change-mode">모드 변경</button></div></div>
+    <div class="settings-section"><h3>데이터 내보내기</h3><p>상품, 재고, 판매 데이터를 파일로 저장합니다.</p><div class="settings-actions"><button type="button" class="outline-button" id="export-csv">CSV 전체 내보내기</button><button type="button" class="primary-button" id="export-excel">Excel 전체 내보내기</button></div></div>
+    <div class="settings-section"><h3>비밀번호 변경</h3><form id="change-password-form" class="settings-form"><label for="new-password">새 비밀번호</label><input type="password" id="new-password" minlength="8" autocomplete="new-password" required placeholder="8자 이상"><label for="confirm-new-password">새 비밀번호 확인</label><input type="password" id="confirm-new-password" minlength="8" autocomplete="new-password" required placeholder="새 비밀번호 다시 입력"><button type="submit" class="outline-button">비밀번호 변경</button></form></div>
+    <div class="settings-section danger-zone"><h3>계정 삭제</h3><p>계정 삭제 시 계정과 연결된 DAXEN 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><button type="button" class="danger-button" id="delete-account">계정 삭제</button></div>
+  </div>
+</div>
+
+<div class="settings-section">
+    <h3>화면 테마</h3>
+    <p>원하는 화면 스타일을 선택하세요.</p>
+
+    <div class="settings-row">
+        <div>
+            <strong>테마 설정</strong>
+            <small>라이트 또는 다크 모드</small>
+        </div>
+
+        <select id="theme-select" class="theme-select">
+            <option value="light">라이트 모드</option>
+            <option value="dark">다크 모드</option>
+        </select>
+    </div>
+</div>
+
+<!-- 비밀번호 재설정 -->
+<div class="modal overlay-modal" id="password-reset-modal" aria-hidden="true">
+  <div class="modal-box detail-modal"><div class="modal-header"><div><p class="eyebrow">PASSWORD RECOVERY</p><h2>새 비밀번호 설정</h2></div></div>
+    <form id="password-reset-form" class="settings-form"><label for="reset-new-password">새 비밀번호</label><input type="password" id="reset-new-password" minlength="8" required autocomplete="new-password"><label for="reset-confirm-password">새 비밀번호 확인</label><input type="password" id="reset-confirm-password" minlength="8" required autocomplete="new-password"><button type="submit" class="primary-button">비밀번호 저장</button></form>
+  </div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="script.js"></script>
 </body>
 </html>

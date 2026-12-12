@@ -1,5 +1,5 @@
 // ========================================
-// ROUND STORE - STARTER VERSION
+// DAXEN - STARTER VERSION
 // 상품 관리 + 재고 관리 + 판매 관리
 // 실제 누적 매출 / 실제 누적 이익 대시보드
 // ========================================
@@ -29,10 +29,19 @@ const STORAGE_KEYS = {
 };
 
 const SESSION_KEYS = {
-    products: "roundStoreTrialProducts",
-    inventory: "roundStoreTrialInventoryHistory",
-    sales: "roundStoreTrialSalesHistory"
+    products: "daxenTrialProducts",
+    inventory: "daxenTrialInventoryHistory",
+    sales: "daxenTrialSalesHistory",
+    active: "daxenTrialActive",
+    pendingExit: "daxenTrialPendingExit"
 };
+const LEGACY_TRIAL_KEYS = ["roundStoreTrialProducts", "roundStoreTrialInventoryHistory", "roundStoreTrialSalesHistory"];
+let currentMode = "free";
+let subscriptionPlan = "free";
+let userProfile = null;
+let pendingMode = "pro";
+let salesChart = null;
+let authListenerRegistered = false;
 
 let currentUser = null;
 let storageMode = "locked";
@@ -40,6 +49,7 @@ let storageMode = "locked";
 let cloudSaveTimer = null;
 let cloudSaveInProgress = false;
 let cloudSaveAgain = false;
+let cloudSaveQueue = Promise.resolve();
 
 let products = [];
 let inventoryHistory = [];
@@ -100,6 +110,41 @@ function setData(data) {
     }));
 }
 
+function clearGuestData() {
+    Object.values(SESSION_KEYS).forEach(key => sessionStorage.removeItem(key));
+    LEGACY_TRIAL_KEYS.forEach(key => sessionStorage.removeItem(key));
+}
+
+function cleanupTrialAfterNavigation() {
+    if (sessionStorage.getItem(SESSION_KEYS.pendingExit) !== "1") return;
+    const navigation = performance.getEntriesByType?.("navigation")?.[0];
+    const authCallback = new URLSearchParams(window.location.search).has("code") ||
+        window.location.hash.includes("access_token=") ||
+        window.location.hash.includes("type=recovery");
+    if (navigation?.type === "reload" || authCallback) {
+        sessionStorage.removeItem(SESSION_KEYS.pendingExit);
+        return;
+    }
+    clearGuestData();
+}
+
+window.addEventListener("pagehide", () => {
+    if (storageMode === "guest") sessionStorage.setItem(SESSION_KEYS.pendingExit, "1");
+});
+window.addEventListener("pageshow", event => {
+    if (event.persisted && sessionStorage.getItem(SESSION_KEYS.pendingExit) === "1") {
+        clearGuestData();
+        window.location.reload();
+    }
+});
+
+function beginFreshTrialIfNeeded() {
+    if (sessionStorage.getItem(SESSION_KEYS.active) !== "1") {
+        clearGuestData();
+        sessionStorage.setItem(SESSION_KEYS.active, "1");
+    }
+}
+
 function writeGuestData() {
     try {
         sessionStorage.setItem(SESSION_KEYS.products, JSON.stringify(products));
@@ -114,18 +159,42 @@ function writeGuestData() {
     }
 }
 
+
 function persistCurrentData() {
     if (storageMode === "guest") {
         return writeGuestData();
     }
 
     if (storageMode === "cloud") {
-        scheduleCloudSave();
-        return true;
+        if (!currentUser?.id) {
+            return false;
+        }
+
+        try {
+            const backup = {
+                userId: currentUser.id,
+                products: JSON.parse(JSON.stringify(products)),
+                inventory_history: JSON.parse(JSON.stringify(inventoryHistory)),
+                sales_history: JSON.parse(JSON.stringify(salesHistory)),
+                savedAt: new Date().toISOString()
+            };
+
+            localStorage.setItem(
+                `daxenPendingCloudSave:${currentUser.id}`,
+                JSON.stringify(backup)
+            );
+
+            scheduleCloudSave();
+            return true;
+        } catch (error) {
+            console.error("DAXEN 임시 백업 실패:", error);
+            return false;
+        }
     }
 
     return false;
 }
+
 
 function saveProducts() {
     return persistCurrentData();
@@ -147,75 +216,128 @@ function saveAllData() {
 // 클라우드 저장
 // ========================================
 
+
 function scheduleCloudSave() {
     if (storageMode !== "cloud" || !currentUser) return;
 
     clearTimeout(cloudSaveTimer);
 
-    cloudSaveTimer = setTimeout(() => {
-        saveCloudData();
+    cloudSaveTimer = setTimeout(async () => {
+        const saved = await saveCloudData();
+
+        if (!saved) {
+            console.warn(
+                "DAXEN: 클라우드 저장 실패. 브라우저 임시 백업을 확인하세요."
+            );
+        }
     }, 500);
 }
 
-async function saveCloudData() {
-    if (storageMode !== "cloud" || !currentUser) return;
 
-    if (cloudSaveInProgress) {
-        cloudSaveAgain = true;
-        return;
+
+function saveCloudData() {
+    if (storageMode !== "cloud" || !currentUser?.id) {
+        return Promise.resolve(false);
     }
-
-    cloudSaveInProgress = true;
 
     const userId = currentUser.id;
 
-    const payload = {
-        user_id: userId,
-        products: JSON.parse(JSON.stringify(products)),
-        inventory_history: JSON.parse(JSON.stringify(inventoryHistory)),
-        sales_history: JSON.parse(JSON.stringify(salesHistory)),
-        updated_at: new Date().toISOString()
+    const runSave = async () => {
+        if (storageMode !== "cloud" || currentUser?.id !== userId) {
+            return false;
+        }
+
+        let payload;
+
+        try {
+            payload = {
+                user_id: userId,
+                products: JSON.parse(JSON.stringify(products)),
+                inventory_history: JSON.parse(JSON.stringify(inventoryHistory)),
+                sales_history: JSON.parse(JSON.stringify(salesHistory)),
+                updated_at: new Date().toISOString()
+            };
+        } catch (error) {
+            console.error("저장 데이터 생성 실패:", error);
+            return false;
+        }
+
+        try {
+            const { error } = await supabaseClient
+                .from("user_data")
+                .upsert(payload, { onConflict: "user_id" });
+
+            if (error) {
+                throw error;
+            }
+
+            // 서버 저장 성공 후 동일한 백업만 삭제
+            try {
+                const backupKey = `daxenPendingCloudSave:${userId}`;
+                const rawBackup = localStorage.getItem(backupKey);
+
+                if (rawBackup) {
+                    const backup = JSON.parse(rawBackup);
+
+                    const sameData =
+                        backup.userId === userId &&
+                        JSON.stringify(backup.products) === JSON.stringify(payload.products) &&
+                        JSON.stringify(backup.inventory_history) === JSON.stringify(payload.inventory_history) &&
+                        JSON.stringify(backup.sales_history) === JSON.stringify(payload.sales_history);
+
+                    if (sameData) {
+                        localStorage.removeItem(backupKey);
+                    }
+                }
+            } catch (backupError) {
+                console.error("임시 백업 확인 실패:", backupError);
+            }
+
+            if (currentUser?.id === userId && storageMode === "cloud") {
+                const status = $("account-status");
+
+                if (status) {
+                    status.textContent = "● 계정에 저장됨";
+                }
+            }
+
+            return true;
+
+        } catch (error) {
+            console.error("클라우드 저장 실패:", error);
+
+            if (currentUser?.id === userId) {
+                const status = $("account-status");
+
+                if (status) {
+                    status.textContent = "● 저장 오류 - 브라우저 백업 유지";
+                }
+
+                showAuthMessage(
+                    "클라우드 저장에 실패했습니다. 브라우저 임시 백업은 유지됩니다.",
+                    false
+                );
+            }
+
+            return false;
+        }
     };
 
-    let saveError = null;
+    const saveTask = cloudSaveQueue.then(runSave, runSave);
 
-    try {
-        const { error } = await supabaseClient
-            .from("user_data")
-            .upsert(payload, { onConflict: "user_id" });
+    cloudSaveQueue = saveTask.then(
+        () => undefined,
+        () => undefined
+    );
 
-        saveError = error;
-    } catch (error) {
-        saveError = error;
-    }
-
-    cloudSaveInProgress = false;
-
-    if (currentUser?.id === userId && storageMode === "cloud") {
-        if (saveError) {
-            console.error("클라우드 저장 실패:", saveError);
-
-            const status = $("account-status");
-            if (status) status.textContent = "● 저장 오류";
-
-            showAuthMessage(
-                "저장에 실패했습니다. 인터넷 연결을 확인해 주세요. 다시 변경하면 재시도합니다.",
-                false
-            );
-        } else {
-            const status = $("account-status");
-            if (status) status.textContent = "● 계정에 저장됨";
-        }
-    }
-
-    if (cloudSaveAgain) {
-        cloudSaveAgain = false;
-
-        if (storageMode === "cloud" && currentUser) {
-            saveCloudData();
-        }
-    }
+    return saveTask;
 }
+
+
+// ========================================
+// 인증 메시지
+// ========================================
+
 
 // ========================================
 // 인증 메시지
@@ -245,106 +367,252 @@ function showApp(modeLabel) {
     if (status) status.textContent = modeLabel;
 
     const logout = $("logout-button");
+    const convertButton = $("convert-account-button");
 
     if (logout) {
         logout.textContent = storageMode === "guest" ? "체험 종료" : "로그아웃";
     }
+    if (convertButton) convertButton.style.display = storageMode === "guest" ? "inline-flex" : "none";
 
     initializeApp();
+    updatePlanUI();
 }
 
 // ========================================
 // 회원 계정 활성화
 // ========================================
 
-async function activateUser(user) {
-    currentUser = user;
+async function loadUserProfile(user) {
+    const fallbackKey = `daxenProfile:${user.id}`;
+    const fallback = (() => {
+        try { return JSON.parse(localStorage.getItem(fallbackKey) || "{}"); }
+        catch { return {}; }
+    })();
 
-    const { data: saved, error } = await supabaseClient
-        .from("user_data")
-        .select("products, inventory_history, sales_history")
+    const { data, error } = await supabaseClient
+        .from("user_profiles")
+        .select("selected_mode, subscription_plan")
         .eq("user_id", user.id)
         .maybeSingle();
 
     if (error) {
-        console.error(error);
-
-        showAuthMessage("계정 데이터를 불러오지 못했습니다. 잠시 후 다시 로그인해 주세요.");
-
-        currentUser = null;
-        storageMode = "locked";
-
-        await supabaseClient.auth.signOut();
-
-        return;
+        console.warn("프로필 테이블을 읽지 못했습니다. 로컬 설정을 사용합니다.", error);
+        userProfile = { selected_mode: fallback.selected_mode || null, subscription_plan: "free" };
+    } else if (data) {
+        userProfile = data;
+    } else {
+        userProfile = { selected_mode: null, subscription_plan: "free" };
+        const { error: insertError } = await supabaseClient.from("user_profiles").upsert({
+            user_id: user.id,
+            selected_mode: null,
+            subscription_plan: "free",
+            updated_at: new Date().toISOString()
+        }, { onConflict: "user_id" });
+        if (insertError) console.warn("프로필 기본값 저장 실패:", insertError);
     }
 
-    if (saved) {
-        setData({
-            products: saved.products,
-            inventoryHistory: saved.inventory_history,
-            salesHistory: saved.sales_history
-        });
+    currentMode = ["pro", "business", "free"].includes(userProfile?.selected_mode)
+        ? userProfile.selected_mode : "free";
+    subscriptionPlan = ["free", "pro", "business"].includes(userProfile?.subscription_plan)
+    ? userProfile.subscription_plan
+    : "free";
+}
 
-        storageMode = "cloud";
-    } else {
-        const guestData = readGuestData();
 
-        if (
-            hasAnyData(guestData) &&
-            confirm("무료체험에서 만든 상품·재고·판매 데이터를 이 계정으로 옮길까요?")
-        ) {
-            setData(guestData);
-        } else {
-            setData({
-                products: [],
-                inventoryHistory: [],
-                salesHistory: []
-            });
+async function saveSelectedMode(mode) {
+    if (!["pro", "business", "free"].includes(mode)) {
+        return false;
+    }
+
+    if (!currentUser?.id) {
+        currentMode = mode;
+        updatePlanUI();
+        return true;
+    }
+
+    const userId = currentUser.id;
+
+    const profile = {
+        user_id: userId,
+        selected_mode: mode,
+        subscription_plan: subscriptionPlan || "free",
+        updated_at: new Date().toISOString()
+    };
+
+    try {
+        const { error } = await supabaseClient
+            .from("user_profiles")
+            .upsert(profile, { onConflict: "user_id" });
+
+        if (error) {
+            throw error;
         }
 
-        storageMode = "cloud";
+        currentMode = mode;
+        userProfile = { ...userProfile, ...profile };
 
-        await saveCloudData();
+        try {
+            localStorage.setItem(
+                `daxenProfile:${userId}`,
+                JSON.stringify(profile)
+            );
+        } catch (storageError) {
+            console.warn("로컬 프로필 백업 실패:", storageError);
+        }
+
+        updatePlanUI();
+        return true;
+
+    } catch (error) {
+        console.error("모드 저장 실패:", error);
+
+        showAuthMessage(
+            "모드 저장에 실패했습니다. 인터넷 연결을 확인해 주세요.",
+            false
+        );
+
+        return false;
     }
+}
 
-    sessionStorage.removeItem(SESSION_KEYS.products);
-    sessionStorage.removeItem(SESSION_KEYS.inventory);
-    sessionStorage.removeItem(SESSION_KEYS.sales);
+function mergeGuestDataIntoAccount(guestData, cloudData) {
+    const merge = (a, b) => {
+        const map = new Map();
+        [...a, ...b].forEach(item => map.set(String(item.id || createId()), item));
+        return [...map.values()];
+    };
+    return {
+        products: merge(cloudData.products, guestData.products),
+        inventoryHistory: merge(cloudData.inventoryHistory, guestData.inventoryHistory),
+        salesHistory: merge(cloudData.salesHistory, guestData.salesHistory)
+    };
+}
 
-    showAuthMessage("로그인되었습니다.", true);
-    showApp("● 계정 저장 사용 중");
+async function activateUser(user) {
+    currentUser = user;
+    try {
+        const { data: saved, error } = await supabaseClient
+            .from("user_data")
+            .select("products, inventory_history, sales_history, updated_at")
+            .eq("user_id", user.id)
+            .maybeSingle();
+        if (error) throw error;
+
+        
+const cloudData = {
+    products: saved?.products || [],
+    inventoryHistory: saved?.inventory_history || [],
+    salesHistory: saved?.sales_history || []
+};
+
+const guestData =
+    sessionStorage.getItem(SESSION_KEYS.active) === "1"
+        ? readGuestData()
+        : {
+            products: [],
+            inventoryHistory: [],
+            salesHistory: []
+        };
+        
+let finalData = cloudData;
+
+// 로그인한 계정의 브라우저에 남아 있는 미저장 백업 확인
+const backupKey = `daxenPendingCloudSave:${user.id}`;
+let pendingBackup = null;
+
+try {
+    const rawBackup = localStorage.getItem(backupKey);
+
+    if (rawBackup) {
+        const parsedBackup = JSON.parse(rawBackup);
+
+        if (
+            parsedBackup.userId === user.id &&
+            Array.isArray(parsedBackup.products) &&
+            Array.isArray(parsedBackup.inventory_history) &&
+            Array.isArray(parsedBackup.sales_history) &&
+            !Number.isNaN(Date.parse(parsedBackup.savedAt))
+        ) {
+            pendingBackup = {
+                products: parsedBackup.products,
+                inventoryHistory: parsedBackup.inventory_history,
+                salesHistory: parsedBackup.sales_history,
+                savedAt: parsedBackup.savedAt
+            };
+        }
+    }
+} catch (backupError) {
+    console.error("브라우저 백업 확인 실패:", backupError);
+}
+
+if (pendingBackup) {
+    const backupTime = Date.parse(pendingBackup.savedAt);
+    const cloudTime = saved?.updated_at
+        ? Date.parse(saved.updated_at)
+        : 0;
+
+    if (backupTime > cloudTime) {
+        const restoreBackup = confirm(
+            "이 브라우저에 서버에 저장되지 않은 최신 백업이 있습니다.\n\n브라우저 백업 데이터를 계정에 복구할까요?"
+        );
+
+        if (restoreBackup) {
+            finalData = pendingBackup;
+        }
+    }
+}
+
+        
+if (pendingBackup && finalData === pendingBackup) {
+    // 사용자가 최신 브라우저 백업 복구를 선택했으므로
+    // 무료체험 데이터 병합은 건너뜀
+} else if (hasAnyData(guestData)) {
+    if (!hasAnyData(cloudData)) {
+        if (confirm("무료체험에서 만든 상품·재고·판매 데이터를 계정으로 옮길까요?")) {
+            finalData = guestData;
+        }
+    } else if (confirm("현재 계정 데이터가 있습니다. 무료체험 데이터도 계정에 추가할까요?")) {
+        finalData = mergeGuestDataIntoAccount(guestData, cloudData);
+    }
+}
+
+
+        setData(finalData);
+        storageMode = "cloud";
+        migrateExistingData();
+        recalculateProductStocks();
+        clearTimeout(cloudSaveTimer);
+        const savedSuccessfully = await saveCloudData();
+        if (!savedSuccessfully) throw new Error("계정 데이터 저장에 실패했습니다. 무료체험 데이터는 보존했습니다.");
+
+        await loadUserProfile(user);
+        clearGuestData();
+        showAuthMessage("로그인되었습니다.", true);
+        showApp("● 계정 저장 사용 중");
+
+        if (!userProfile?.selected_mode) {
+            openModePicker(true);
+        }
+    } catch (error) {
+        console.error("계정 활성화 실패:", error);
+        showAuthMessage(error.message || "계정 데이터를 불러오지 못했습니다. Supabase 설정을 확인해 주세요.");
+        currentUser = null;
+        storageMode = "locked";
+    }
 }
 
 // ========================================
-// 무료체험 시작
+// 무료체험: 탭 세션 임시 저장
 // ========================================
 
 async function startGuestMode() {
-    let guestData = readGuestData();
-
-    if (!hasAnyData(guestData)) {
-        const legacy = readLegacyBrowserData();
-
-        if (hasAnyData(legacy)) {
-            guestData = legacy;
-
-            sessionStorage.setItem(SESSION_KEYS.products, JSON.stringify(legacy.products));
-            sessionStorage.setItem(SESSION_KEYS.inventory, JSON.stringify(legacy.inventoryHistory));
-            sessionStorage.setItem(SESSION_KEYS.sales, JSON.stringify(legacy.salesHistory));
-
-            showAuthMessage(
-                "기존 브라우저 데이터를 무료체험으로 불러왔습니다. 가입하면 계정에 저장할 수 있습니다.",
-                true
-            );
-        }
-    }
-
-    setData(guestData);
-
+    beginFreshTrialIfNeeded();
+    setData(readGuestData());
+    currentUser = null;
+    currentMode = "free";
+    subscriptionPlan = "free";
     storageMode = "guest";
-
-    showApp("● 무료체험 · 임시 저장");
+    showApp("● 무료체험 · 이 탭에서만 임시 저장");
 }
 
 // ========================================
@@ -373,7 +641,7 @@ function setupAuthUI() {
             $("auth-title").textContent =
                 mode === "login"
                     ? "매장 운영을 더 간편하게"
-                    : "ROUND STORE 시작하기";
+                    : "DAXEN 시작하기";
         }
 
         if ($("auth-password")) {
@@ -416,7 +684,7 @@ function setupAuthUI() {
                     email,
                     password,
                     options: {
-                        emailRedirectTo: "https://roundstore.github.io/round-store/"
+                        emailRedirectTo: `${window.location.origin}${window.location.pathname}`
                     }
                 });
 
@@ -451,38 +719,89 @@ function setupAuthUI() {
         }
     });
 
-    $("logout-button")?.addEventListener("click", async () => {
-        clearTimeout(cloudSaveTimer);
-
-        if (storageMode === "guest") {
-            sessionStorage.removeItem(SESSION_KEYS.products);
-            sessionStorage.removeItem(SESSION_KEYS.inventory);
-            sessionStorage.removeItem(SESSION_KEYS.sales);
-        } else {
-            await supabaseClient.auth.signOut();
-        }
-
-        currentUser = null;
-        storageMode = "locked";
-
-        products = [];
-        inventoryHistory = [];
-        salesHistory = [];
-
-        const mainApp = $("main-app");
+    $("convert-account-button")?.addEventListener("click", () => {
         const authScreen = $("auth-screen");
-
-        mainApp?.classList.remove("is-active");
-
+        const mainApp = $("main-app");
+        if (mainApp) mainApp.classList.remove("is-active");
         if (authScreen) {
             authScreen.style.display = "grid";
             authScreen.classList.remove("hidden");
         }
-
-        $("auth-form")?.reset();
-
-        showAuthMessage("로그아웃되었습니다.", true);
+        $("show-signup")?.click();
+        $("auth-email")?.focus();
+        showAuthMessage("계정을 만들면 현재 무료체험 데이터를 계정에 저장할 수 있습니다.", true);
     });
+
+    $("forgot-password")?.addEventListener("click", async () => {
+        const email = $("auth-email")?.value.trim();
+        if (!email) {
+            showAuthMessage("비밀번호 재설정 이메일을 받을 이메일 주소를 먼저 입력해 주세요.");
+            $("auth-email")?.focus();
+            return;
+        }
+        try {
+            const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+                redirectTo: `${window.location.origin}${window.location.pathname}`
+            });
+            if (error) throw error;
+            showAuthMessage("비밀번호 재설정 링크를 이메일로 보냈습니다. 메일함을 확인해 주세요.", true);
+        } catch (error) {
+            showAuthMessage(error.message || "재설정 이메일을 보내지 못했습니다.");
+        }
+    });
+
+   
+$("logout-button")?.addEventListener("click", async () => {
+    if (storageMode === "cloud" && currentUser?.id) {
+        clearTimeout(cloudSaveTimer);
+
+        const saved = await saveCloudData();
+
+        if (!saved) {
+            showAuthMessage(
+                "저장에 실패해 로그아웃을 취소했습니다. 인터넷 연결을 확인해 주세요.",
+                false
+            );
+            return;
+        }
+    }
+
+    if (storageMode === "guest") {
+        clearGuestData();
+    } else {
+        const { error } = await supabaseClient.auth.signOut();
+
+        if (error) {
+            showAuthMessage(
+                "로그아웃에 실패했습니다. 다시 시도해 주세요.",
+                false
+            );
+            return;
+        }
+    }
+
+    currentUser = null;
+    storageMode = "locked";
+
+    products = [];
+    inventoryHistory = [];
+    salesHistory = [];
+
+    const mainApp = $("main-app");
+    const authScreen = $("auth-screen");
+
+    mainApp?.classList.remove("is-active");
+
+    if (authScreen) {
+        authScreen.style.display = "grid";
+        authScreen.classList.remove("hidden");
+    }
+
+    $("auth-form")?.reset();
+
+    showAuthMessage("로그아웃되었습니다.", true);
+});
+
 }
 
 // ========================================
@@ -490,7 +809,16 @@ function setupAuthUI() {
 // ========================================
 
 async function restoreAuthSession() {
+    cleanupTrialAfterNavigation();
     setupAuthUI();
+    setupDaxenControls();
+
+    if (!authListenerRegistered) {
+        authListenerRegistered = true;
+        supabaseClient.auth.onAuthStateChange((event) => {
+            if (event === "PASSWORD_RECOVERY") openModal("password-reset-modal");
+        });
+    }
 
     const {
         data: { session },
@@ -690,6 +1018,7 @@ function migrateExistingData() {
 // 재고 자동 계산
 // ========================================
 
+
 function recalculateProductStocks() {
     const stockMap = new Map();
 
@@ -707,14 +1036,20 @@ function recalculateProductStocks() {
         ...salesHistory.map((sale, index) => ({
             ...sale,
             eventType: "sale",
-            originalIndex: index
+            originalIndex: index + inventoryHistory.length
         }))
     ].sort((a, b) => {
-        const timeDifference = Number(a.createdAt) - Number(b.createdAt);
+        const timeA = Number(a.createdAt);
+        const timeB = Number(b.createdAt);
 
-        if (timeDifference !== 0) return timeDifference;
+        const validTimeA = Number.isFinite(timeA) ? timeA : 0;
+        const validTimeB = Number.isFinite(timeB) ? timeB : 0;
 
-        return a.eventType.localeCompare(b.eventType);
+        if (validTimeA !== validTimeB) {
+            return validTimeA - validTimeB;
+        }
+
+        return a.originalIndex - b.originalIndex;
     });
 
     const inventoryStockAfter = new Map();
@@ -726,6 +1061,7 @@ function recalculateProductStocks() {
         const quantity = Number(event.quantity);
 
         if (!Number.isInteger(quantity) || quantity <= 0) {
+            console.error("잘못된 재고 수량:", event);
             return false;
         }
 
@@ -738,10 +1074,14 @@ function recalculateProductStocks() {
         } else if (event.type === "out") {
             stock -= quantity;
         } else {
+            console.error("알 수 없는 재고 기록:", event);
             return false;
         }
 
-        if (stock < 0) return false;
+        if (stock < 0) {
+            console.error("재고가 음수가 되는 기록:", event);
+            return false;
+        }
 
         stockMap.set(event.productId, stock);
 
@@ -770,6 +1110,7 @@ function recalculateProductStocks() {
 
     return true;
 }
+
 
 // ========================================
 // 페이지 이동
@@ -807,7 +1148,7 @@ function setupNavigation() {
             item.classList.add("active");
 
             if (pageTitle) {
-                pageTitle.textContent = titles[target.id] || "ROUND STORE";
+                pageTitle.textContent = titles[target.id] || "DAXEN";
             }
 
             target.scrollIntoView({
@@ -1352,6 +1693,7 @@ function updateDashboard() {
     }
 
     renderTopAlerts();
+    renderSalesChart();
 }
 
 // ========================================
@@ -2260,8 +2602,303 @@ function goToInventory(product) {
 }
 
 // ========================================
-// ROUND STORE 초기화
+// DAXEN 모드, 설정, 데이터 내보내기
 // ========================================
+
+function showToast(message, type = "success") {
+    let toast = $("daxen-toast");
+    if (!toast) {
+        toast = document.createElement("div");
+        toast.id = "daxen-toast";
+        document.body.appendChild(toast);
+    }
+    toast.textContent = message;
+    toast.className = `daxen-toast ${type} show`;
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => toast.classList.remove("show"), 3000);
+}
+
+function openModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.classList.add("is-open");
+    modal.setAttribute("aria-hidden", "false");
+}
+
+function closeModal(id) {
+    const modal = $(id);
+    if (!modal) return;
+    modal.classList.remove("is-open");
+    modal.setAttribute("aria-hidden", "true");
+}
+
+function openModePicker(force = false) {
+    if (!currentUser && storageMode !== "guest") return;
+    const modal = $("mode-picker-modal");
+    if (!modal) return;
+    modal.dataset.force = force ? "1" : "0";
+    openModal("mode-picker-modal");
+}
+
+const MODE_DETAILS = {
+    pro: {
+        eyebrow: "FOR INDIVIDUAL SELLERS",
+        title: "DAXEN PRO",
+        description: "개인 판매자와 소규모 온라인 쇼핑몰이 운영 데이터를 더 깊게 분석하고 반복 업무를 효율화하도록 설계하는 모드입니다. 구독 가격은 출시 전 확정해 안내합니다.",
+        features: ["30일·90일·전체 기간 매출 분석", "상품별 매출 및 수익 분석", "고급 재고 알림과 운영 리포트", "반복 업무 자동화 기능"]
+    },
+    business: {
+        eyebrow: "FOR GROWING TEAMS",
+        title: "DAXEN BUSINESS",
+        description: "팀원과 함께 사업체를 운영하고 여러 사용자의 작업과 데이터를 한곳에서 관리하도록 설계하는 모드입니다. 구독 가격은 출시 전 확정해 안내합니다.",
+        features: ["팀원 초대 및 역할별 권한 관리", "사업체 단위 데이터 공유", "통합 대시보드와 운영 리포트", "여러 사용자 작업 및 관리 기능"]
+    }
+};
+
+function openModeDetails(mode) {
+    const detail = MODE_DETAILS[mode];
+    if (!detail) return;
+    pendingMode = mode;
+    $("mode-detail-eyebrow").textContent = detail.eyebrow;
+    $("mode-detail-title").textContent = detail.title;
+    $("mode-detail-description").textContent = detail.description;
+    $("mode-detail-features").innerHTML = detail.features.map(item => `<li>${escapeHTML(item)}</li>`).join("");
+    closeModal("mode-picker-modal");
+    openModal("mode-detail-modal");
+}
+
+function updatePlanUI() {
+    const modeText = currentMode === "business" ? "BUSINESS" : currentMode === "pro" ? "PRO" : "FREE";
+    const planText = subscriptionPlan === "business" ? "BUSINESS PLAN" : subscriptionPlan === "pro" ? "PRO PLAN" : "FREE PLAN";
+    const profileLabel = $("profile-plan-label");
+    if (profileLabel) profileLabel.textContent = planText;
+    const settingsMode = $("settings-mode-label");
+    if (settingsMode) settingsMode.textContent = `${modeText} · ${planText}`;
+    const email = $("settings-email");
+    if (email) email.textContent = currentUser?.email || "무료체험 · 계정 연결 전";
+    const status = $("account-status");
+    if (status && storageMode === "cloud" && (currentMode === "pro" || currentMode === "business") && subscriptionPlan !== currentMode) {
+        status.textContent = `● ${modeText} 모드 · FREE 기능 사용 중`;
+    }
+}
+
+function setupDaxenControls() {
+    document.querySelectorAll(".mode-detail-button").forEach(button => {
+        button.addEventListener("click", () => openModeDetails(button.dataset.mode));
+    });
+    $("close-mode-picker")?.addEventListener("click", () => {
+        if (currentUser && userProfile?.selected_mode) closeModal("mode-picker-modal");
+    });
+    $("close-mode-detail")?.addEventListener("click", () => {
+        closeModal("mode-detail-modal");
+        openModePicker(true);
+    });
+    $("back-to-mode-picker")?.addEventListener("click", () => {
+        closeModal("mode-detail-modal");
+        openModePicker(true);
+    });
+    $("continue-free")?.addEventListener("click", async () => {
+        if (currentUser) await saveSelectedMode("free");
+        else currentMode = "free";
+        closeModal("mode-picker-modal");
+        updatePlanUI();
+    });
+    $("select-mode")?.addEventListener("click", async () => {
+        const saved = await saveSelectedMode(pendingMode);
+        closeModal("mode-detail-modal");
+        closeModal("mode-picker-modal");
+        if (subscriptionPlan !== pendingMode) {
+            showToast(`${pendingMode.toUpperCase()} 모드를 선택했습니다. 현재는 FREE 기능으로 이용할 수 있습니다.`);
+        } else {
+            showToast(`${pendingMode.toUpperCase()} 모드가 선택되었습니다.`);
+        }
+        updatePlanUI();
+    });
+
+    $("open-settings")?.addEventListener("click", () => {
+        updatePlanUI();
+        openModal("settings-modal");
+    });
+    $("close-settings")?.addEventListener("click", () => closeModal("settings-modal"));
+    $("change-mode")?.addEventListener("click", () => {
+        closeModal("settings-modal");
+        openModePicker(true);
+    });
+
+    ["mode-picker-modal", "mode-detail-modal", "settings-modal"].forEach(id => {
+        $(id)?.addEventListener("click", event => {
+            if (event.target === $(id) && id !== "mode-picker-modal") closeModal(id);
+        });
+    });
+
+    $("change-password-form")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        if (!currentUser) return alert("비밀번호 변경은 로그인한 계정에서만 사용할 수 있습니다.");
+        const password = $("new-password").value;
+        const confirmPassword = $("confirm-new-password").value;
+        if (password.length < 8) return alert("비밀번호는 8자 이상이어야 합니다.");
+        if (password !== confirmPassword) return alert("새 비밀번호가 서로 일치하지 않습니다.");
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) return alert(error.message || "비밀번호 변경에 실패했습니다.");
+        $("change-password-form").reset();
+        alert("비밀번호가 변경되었습니다.");
+    });
+
+    $("password-reset-form")?.addEventListener("submit", async event => {
+        event.preventDefault();
+        const password = $("reset-new-password").value;
+        const confirmPassword = $("reset-confirm-password").value;
+        if (password.length < 8) return alert("비밀번호는 8자 이상이어야 합니다.");
+        if (password !== confirmPassword) return alert("비밀번호가 서로 일치하지 않습니다.");
+        const { error } = await supabaseClient.auth.updateUser({ password });
+        if (error) return alert(error.message || "비밀번호 재설정에 실패했습니다.");
+        closeModal("password-reset-modal");
+        $("password-reset-form").reset();
+        alert("새 비밀번호가 저장되었습니다. 다시 로그인해 주세요.");
+        await supabaseClient.auth.signOut();
+        window.location.reload();
+    });
+
+    $("delete-account")?.addEventListener("click", async () => {
+        if (!currentUser) return alert("계정에 로그인한 상태에서만 삭제할 수 있습니다.");
+        const confirmation = prompt("계정 삭제는 되돌릴 수 없습니다. 계속하려면 DELETE를 입력하세요.");
+        if (confirmation !== "DELETE") return;
+        const { data, error } = await supabaseClient.functions.invoke("delete-account", { body: { confirm: "DELETE" } });
+        if (error || data?.error) {
+            console.error(error || data?.error);
+            return alert("계정 삭제에 실패했습니다. Edge Function과 서버 설정을 확인해 주세요.");
+        }
+        clearGuestData();
+        currentUser = null;
+        storageMode = "locked";
+        closeModal("settings-modal");
+        await supabaseClient.auth.signOut();
+        window.location.reload();
+    });
+
+    $("export-csv")?.addEventListener("click", exportAllCSV);
+    $("export-excel")?.addEventListener("click", exportAllExcel);
+}
+
+function downloadBlob(filename, blob) {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+function csvEscape(value) {
+    const text = String(value ?? "");
+    return `"${text.replace(/"/g, '""')}"`;
+}
+
+function exportAllCSV() {
+    const datasets = [
+        { name: "products", rows: products.map(p => ({ 상품명:p.name, SKU:p.sku || "", 판매가:p.price, 원가:p.cost, 현재재고:p.stock, 기본재고:p.baseStock })) },
+        { name: "inventory", rows: inventoryHistory.map(h => ({ 날짜:h.date || new Date(Number(h.createdAt)).toLocaleString("ko-KR"), 상품명:h.productName, 유형:h.type === "in" ? "입고" : "출고", 수량:h.quantity, 변경후재고:h.stockAfter ?? "", 메모:h.memo || "" })) },
+        { name: "sales", rows: salesHistory.map(s => ({ 날짜:s.date || new Date(Number(s.createdAt)).toLocaleString("ko-KR"), 상품명:s.productName, 판매수량:s.quantity, 판매단가:s.salePrice, 총매출:Number(s.quantity) * Number(s.salePrice), 원가:s.costSnapshot ?? "" })) }
+    ];
+    const stamp = new Date().toISOString().slice(0,10);
+    datasets.forEach(dataset => {
+        const headers = dataset.rows.length ? Object.keys(dataset.rows[0]) : (dataset.name === "products" ? ["상품명","SKU","판매가","원가","현재재고","기본재고"] : dataset.name === "inventory" ? ["날짜","상품명","유형","수량","변경후재고","메모"] : ["날짜","상품명","판매수량","판매단가","총매출","원가"]);
+        const csv = [headers.map(csvEscape).join(","), ...dataset.rows.map(row => headers.map(key => csvEscape(row[key])).join(","))].join("\r\n");
+        downloadBlob(`DAXEN_${dataset.name}_${stamp}.csv`, new Blob(["\uFEFF", csv], { type:"text/csv;charset=utf-8" }));
+    });
+    showToast("상품·재고·판매 CSV 파일을 내보냈습니다.");
+}
+
+function exportAllExcel() {
+    if (!window.XLSX) return alert("Excel 내보내기 라이브러리를 불러오지 못했습니다. 인터넷 연결을 확인해 주세요.");
+    const workbook = XLSX.utils.book_new();
+    const sheets = [
+        ["상품", products.map(p => ({ 상품명:p.name, SKU:p.sku || "", 판매가:p.price, 원가:p.cost, 현재재고:p.stock, 기본재고:p.baseStock }))],
+        ["재고기록", inventoryHistory.map(h => ({ 날짜:h.date || new Date(Number(h.createdAt)).toLocaleString("ko-KR"), 상품명:h.productName, 유형:h.type === "in" ? "입고" : "출고", 수량:h.quantity, 변경후재고:h.stockAfter ?? "", 메모:h.memo || "" }))],
+        ["판매기록", salesHistory.map(s => ({ 날짜:s.date || new Date(Number(s.createdAt)).toLocaleString("ko-KR"), 상품명:s.productName, 판매수량:s.quantity, 판매단가:s.salePrice, 총매출:Number(s.quantity) * Number(s.salePrice), 원가:s.costSnapshot ?? "" }))]
+    ];
+    sheets.forEach(([name, rows]) => {
+        const sheet = XLSX.utils.json_to_sheet(rows);
+        XLSX.utils.book_append_sheet(workbook, sheet, name);
+    });
+    XLSX.writeFile(workbook, `DAXEN_데이터_${new Date().toISOString().slice(0,10)}.xlsx`);
+    showToast("Excel 파일을 내보냈습니다.");
+}
+
+function renderSalesChart() {
+    const canvas = $("sales-chart");
+    if (!canvas || !window.Chart) return;
+    const labels = [];
+    const values = [];
+    const todayDate = new Date();
+    for (let offset = 6; offset >= 0; offset--) {
+        const date = new Date(todayDate.getFullYear(), todayDate.getMonth(), todayDate.getDate() - offset);
+        const key = `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
+        labels.push(`${date.getMonth()+1}/${date.getDate()}`);
+        const total = salesHistory.reduce((sum, sale) => {
+            const saleAt = new Date(Number(sale.createdAt));
+            const saleDate = `${saleAt.getFullYear()}-${String(saleAt.getMonth()+1).padStart(2,"0")}-${String(saleAt.getDate()).padStart(2,"0")}`;
+            return sum + (saleDate === key ? Number(sale.quantity) * Number(sale.salePrice) : 0);
+        }, 0);
+        values.push(total);
+    }
+    if (salesChart) salesChart.destroy();
+    salesChart = new Chart(canvas, {
+        type: "line",
+        data: { labels, datasets: [{ label:"매출", data:values, borderColor:"#171717", backgroundColor:"rgba(20,20,20,.06)", fill:true, tension:.3, borderWidth:2, pointRadius:3, pointBackgroundColor:"#171717" }] },
+        options: { responsive:true, maintainAspectRatio:false, plugins:{ legend:{display:false}, tooltip:{ callbacks:{ label:ctx => `${Number(ctx.raw).toLocaleString("ko-KR")}원` } } }, scales:{ y:{ beginAtZero:true, ticks:{ callback:value => Number(value).toLocaleString("ko-KR") + "원" }, grid:{color:"#eeeeec"} }, x:{grid:{display:false}} } }
+    });
+}
+
+// ========================================
+// DAXEN 초기화
+// ========================================
+
+const DAXEN_THEME_KEY = "daxenTheme";
+
+function applyTheme(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+
+    document.documentElement.setAttribute("data-theme", selectedTheme);
+
+    const themeSelect = $("theme-select");
+
+    if (themeSelect) {
+        themeSelect.value = selectedTheme;
+    }
+
+    document.querySelector('meta[name="theme-color"]')
+        ?.setAttribute(
+            "content",
+            selectedTheme === "dark" ? "#111111" : "#f5f6f8"
+        );
+}
+
+function initializeTheme() {
+    let savedTheme = "light";
+
+    try {
+        savedTheme = localStorage.getItem(DAXEN_THEME_KEY) || "light";
+    } catch (error) {
+        console.warn("테마 설정을 불러오지 못했습니다.", error);
+    }
+
+    applyTheme(savedTheme);
+
+    $("theme-select")?.addEventListener("change", event => {
+        const selectedTheme = event.target.value === "dark" ? "dark" : "light";
+
+        applyTheme(selectedTheme);
+
+        try {
+            localStorage.setItem(DAXEN_THEME_KEY, selectedTheme);
+        } catch (error) {
+            console.warn("테마 설정을 저장하지 못했습니다.", error);
+        }
+    });
+}
 
 function initializeApp() {
     if (appInitialized) {
@@ -2275,6 +2912,8 @@ function initializeApp() {
 
     appInitialized = true;
 
+    initializeTheme();
+    
     migrateExistingData();
 
     if (!recalculateProductStocks()) {
@@ -2296,7 +2935,7 @@ function initializeApp() {
 
     updateDashboard();
 
-    console.log("ROUND STORE STARTER 버전이 실행되었습니다.");
+    console.log("DAXEN STARTER 버전이 실행되었습니다.");
 }
 
 // ========================================
