@@ -4,7 +4,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#111111">
+    <meta name="theme-color" content="#0b1526">
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230b1526%27/%3E%3Cpath fill=%27white%27 d=%27M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z%27/%3E%3Cpath fill=%27%230866ff%27 d=%27M12 39h23v23H12z%27/%3E%3C/svg%3E">
     <meta name="description" content="DAXEN — 판매와 재고를 하나로 관리하는 커머스 운영 시스템.">
     <title>DAXEN | Commerce Management</title>
     <link rel="stylesheet" href="style.css">
@@ -13,7 +14,7 @@
 
 <section class="auth-screen" id="auth-screen">
     <div class="auth-card">
-        <div class="auth-brand"><span class="auth-logo">D</span><span>DAXEN</span></div>
+        <div class="auth-brand"><span class="auth-logo"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></span><span>DAXEN</span></div>
         <p class="auth-eyebrow">SMART STORE MANAGEMENT</p>
         <h1 id="auth-title">매장 운영을 더 간편하게</h1>
         <p class="auth-description">상품, 재고, 판매를 한곳에서 관리하세요.</p>
@@ -27,7 +28,7 @@
             <label for="auth-email">이메일</label>
             <input type="email" id="auth-email" placeholder="이메일 주소" autocomplete="email" required>
             <label for="auth-password">비밀번호</label>
-            <input type="password" id="auth-password" placeholder="8자 이상" minlength="8" autocomplete="current-password" required>
+            <input type="password" id="auth-password" placeholder="비밀번호 입력" autocomplete="current-password" required>
             <button type="submit" class="auth-primary" id="auth-submit">로그인</button>
         </form>
         <button type="button" class="text-button forgot-password" id="forgot-password">비밀번호를 잊으셨나요?</button>
@@ -54,18 +55,18 @@
         placeholder="6자리 인증번호"
     >
 
-    <label for="reset-new-password">새 비밀번호</label>
+    <label for="otp-reset-new-password">새 비밀번호</label>
     <input
         type="password"
-        id="reset-new-password"
+        id="otp-reset-new-password"
         autocomplete="new-password"
         placeholder="새 비밀번호"
     >
 
-    <label for="reset-confirm-password">새 비밀번호 확인</label>
+    <label for="otp-reset-confirm-password">새 비밀번호 확인</label>
     <input
         type="password"
-        id="reset-confirm-password"
+        id="otp-reset-confirm-password"
         autocomplete="new-password"
         placeholder="새 비밀번호 다시 입력"
     >
@@ -82,22 +83,21 @@
 <div class="app" id="main-app">
     <aside class="sidebar">
         <div class="logo">
-            <div class="logo-icon">D</div>
+            <div class="logo-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
             <span>DAXEN</span>
         </div>
 
         <p class="menu-title">MAIN MENU</p>
 
         <nav class="menu">
-            <a href="#dashboard-section" class="menu-item active">▦ 대시보드</a>
-            <a href="#product-section" class="menu-item">▣ 상품 관리</a>
-            <a href="#inventory-section" class="menu-item">▤ 재고 관리</a>
-            <a href="#sales-section" class="menu-item">￦ 판매 관리</a>
+            <a href="#dashboard-section" class="menu-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> 대시보드</a>
+            <a href="#product-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1"/></svg> 상품 관리</a>
+            <a href="#sales-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h12l2-10H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg> 판매 관리</a>
         </nav>
 
         <div class="sidebar-bottom">
             <div class="profile">
-                <div class="profile-icon">DX</div>
+                <div class="profile-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#0b1526" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
                 <div>
                     <strong>DAXEN</strong>
                     <small id="profile-plan-label">FREE PLAN</small>
@@ -109,8 +109,8 @@
     <main class="main">
         <header class="topbar">
             <div>
-                <h1 id="page-title">Dashboard</h1>
-                <p>판매와 재고를 한눈에 관리하세요.</p>
+                <h1 id="page-title">대시보드</h1>
+                <p id="page-description">판매와 재고를 한눈에 관리하세요.</p>
             </div>
 
             <div class="topbar-right">
@@ -124,10 +124,10 @@
         <section id="dashboard-section">
             <div class="welcome">
                 <div>
-                    <h2>Welcome to DAXEN</h2>
+                    <h2>Welcome to <em>DAXEN</em></h2>
                     <p>상품부터 재고, 판매까지 한곳에서 관리하세요.</p>
                 </div>
-                <div class="welcome-icon">📊</div>
+                <div class="welcome-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
             </div>
 
             <div class="stats">
@@ -173,7 +173,7 @@
                         <span class="stat-icon blue">▣</span>
                     </div>
                     <h2 id="product-count">0개</h2>
-                    <small>현재 등록된 상품 수</small>
+                    <button type="button" id="open-product-list" class="dx-link">판매 중 상품 보기 →</button>
                 </div>
             </div>
 
@@ -181,12 +181,12 @@
             <div class="panel chart-panel">
                 <div class="panel-header">
                     <div>
-                        <h3>최근 7일 매출</h3>
-                        <p>FREE에서도 최근 7일 매출 흐름을 확인할 수 있습니다.</p>
+                        <h3 id="chart-title">최근 7일 매출</h3>
+                        <p id="chart-description">그래프를 클릭하면 상품별 매출 기여도를 확인할 수 있습니다.</p>
                     </div>
                     <span class="plan-chip">FREE</span>
                 </div>
-                <div class="chart-container"><canvas id="sales-chart" aria-label="최근 7일 매출 그래프"></canvas></div>
+                <div id="chart-layout"><div class="chart-container"><canvas id="sales-chart" aria-label="최근 7일 매출 그래프"></canvas></div><div id="chart-breakdown" hidden></div></div><button type="button" id="chart-switch" class="dx-link">상품별 매출 기여도 보기 →</button>
             </div>
 
             <div class="content-grid" style="grid-template-columns: 1fr;">
@@ -210,15 +210,20 @@
             </div>
         </section>
 
-        <section class="panel product-section" id="product-section">
+        <section class="panel product-section" id="product-section" hidden>
             <div class="panel-header">
                 <div>
                     <h3>상품 관리</h3>
-                    <p>상품 정보와 판매 가격을 관리합니다.</p>
+                    <p>셀을 클릭해 입력하세요. Tab 이동 · Enter 저장 · Esc 취소</p>
                 </div>
-                <button class="add-button" id="open-modal">+ 상품 등록</button>
+                <span id="product-grid-status" role="status" class="grid-status">직접 입력 모드</span>
             </div>
 
+            <div class="product-filter-bar">
+                <div class="product-tabs" role="group" aria-label="판매 상태"><button type="button" data-filter="active">판매 중</button><button type="button" data-filter="archived">판매 종료</button><button type="button" data-filter="all">전체</button></div>
+                <input id="product-search" type="search" placeholder="상품명 검색" aria-label="상품명 검색">
+                <span id="product-filter-count" role="status"></span>
+            </div>
             <div class="table-wrap">
                 <table>
                     <thead>
@@ -227,48 +232,45 @@
                             <th>판매 가격</th>
                             <th>원가</th>
                             <th>재고</th>
-                            <th>예상 이익</th>
+                            <th>예상 이익 (전체 재고)</th>
                             <th>관리</th>
                         </tr>
                     </thead>
                     <tbody id="product-list"></tbody>
+                    <tfoot id="product-entry"></tfoot>
                 </table>
             </div>
         </section>
 
-        <section class="panel product-section" id="inventory-section">
+        <section class="panel product-section" id="inventory-section" hidden>
             <div class="panel-header">
                 <div>
-                    <h3>재고 관리</h3>
-                    <p>상품의 입고와 출고를 기록합니다.</p>
+                    <button type="button" class="dx-link" id="detail-back">← 상품 목록</button>
+                    <h3 id="detail-name">상품 상세</h3><p id="detail-status"></p>
                 </div>
             </div>
 
-            <form class="inventory-form" id="inventory-form">
-                <div>
+            <div id="detail-summary" class="detail-summary"></div><p id="detail-archived" hidden>판매 종료 상품입니다. 신규 입출고는 판매 재개 후 가능합니다.</p><form class="inventory-form" id="inventory-form">
+                <div hidden>
                     <label for="inventory-product">상품 선택</label>
                     <select id="inventory-product" required>
                         <option value="">상품 선택</option>
                     </select>
                 </div>
 
-                <div>
-                    <label for="inventory-type">유형</label>
-                    <select id="inventory-type" required>
-                        <option value="in">입고</option>
-                        <option value="out">출고</option>
-                    </select>
+                <div class="stock-adjust">
+                    <div hidden><select id="inventory-type"><option value="in">입고</option><option value="out">출고</option></select></div>
+                    <div class="stock-adjust-head"><label for="inventory-quantity">재고 변경 수량</label><div class="stock-units" role="group" aria-label="변경 단위"><button type="button" data-stock-unit="1" aria-pressed="true">×1</button><button type="button" data-stock-unit="10" aria-pressed="false">×10</button><button type="button" data-stock-unit="100" aria-pressed="false">×100</button></div></div>
+                    <div class="stock-adjust-row"><button type="button" id="stock-minus" aria-label="수량 감소">−</button><input type="number" id="inventory-quantity" step="1" value="0" required aria-describedby="stock-preview"><button type="button" id="stock-plus" aria-label="수량 증가">+</button></div>
+                    <small>양수는 입고, 음수는 출고 · 직접 입력 가능</small>
+                    <div id="stock-preview" role="status"></div>
+                    <p id="stock-limit-note" role="status" hidden>재고는 0개 미만이 될 수 없습니다.</p>
+                    <input type="text" id="inventory-memo" maxlength="200" placeholder="메모 (선택 사항)" aria-label="메모 (선택 사항)">
+                    <div class="stock-adjust-actions"><button type="button" id="stock-clear">초기화</button><button type="submit" class="add-button" id="stock-commit" disabled>재고 변경 확정</button></div>
                 </div>
-
-                <div>
-                    <label for="inventory-quantity">수량</label>
-                    <input type="number" id="inventory-quantity" min="1" placeholder="수량 입력" required>
-                </div>
-
-                <button type="submit" class="add-button">기록 추가</button>
             </form>
 
-            <div class="inventory-history-header">
+            <div class="product-tabs detail-tabs"><button type="button" data-detail-tab="inventory" aria-pressed="true">입출고 기록</button><button type="button" data-detail-tab="sales" aria-pressed="false">판매 기록</button></div><div id="detail-inventory-pane"><div class="inventory-history-header">
                 <div class="panel-header">
                     <div>
                         <h3>입출고 기록</h3>
@@ -282,7 +284,6 @@
                     <thead>
                         <tr>
                             <th>날짜</th>
-                            <th>상품명</th>
                             <th>유형</th>
                             <th>수량</th>
                             <th>변경 후 재고</th>
@@ -291,10 +292,10 @@
                     </thead>
                     <tbody id="inventory-history"></tbody>
                 </table>
-            </div>
+            </div></div><div id="detail-sales-pane" hidden><div class="inventory-history-header"><h3>상품별 판매 기록</h3></div><div class="table-wrap"><table><thead><tr><th>날짜</th><th>수량</th><th>판매 단가</th><th>매출</th></tr></thead><tbody id="detail-sales"></tbody></table></div></div>
         </section>
 
-        <section class="panel product-section" id="sales-section">
+        <section class="panel product-section" id="sales-section" hidden>
             <div class="panel-header">
                 <div>
                     <h3>판매 관리</h3>
@@ -303,30 +304,15 @@
             </div>
 
             <form class="inventory-form" id="sales-form">
-                <div>
-                    <label for="sales-product">상품 선택</label>
-                    <select id="sales-product" required>
-                        <option value="">상품 선택</option>
-                    </select>
-                </div>
-
-                <div>
-                    <label for="sales-quantity">판매 수량</label>
-                    <input type="number" id="sales-quantity" min="1" placeholder="수량 입력" required>
-                </div>
-
-                <div>
-                    <label for="sales-price">판매 단가</label>
-                    <input type="number" id="sales-price" min="0" placeholder="판매 가격" required>
-                </div>
-
-                <div>
-                    <label>총 판매 금액</label>
-                    <strong id="sales-total">0원</strong>
-                </div>
-
-                <button type="submit" class="add-button">판매 등록</button>
-            </form>
+<div class="stock-adjust sales-entry">
+<label for="sales-product">판매 상품</label><select id="sales-product" required><option value="">상품 선택</option></select>
+<small id="sales-stock">상품을 선택하세요.</small>
+<div class="stock-adjust-head"><label for="sales-quantity">판매 수량</label><div class="stock-units" role="group" aria-label="판매 수량 단위"><button type="button" data-sales-unit="1" aria-pressed="true">×1</button><button type="button" data-sales-unit="10" aria-pressed="false">×10</button><button type="button" data-sales-unit="100" aria-pressed="false">×100</button></div></div>
+<div class="stock-adjust-row"><button type="button" id="sales-minus" aria-label="판매 수량 감소">−</button><input type="number" id="sales-quantity" min="1" step="1" value="1" required><button type="button" id="sales-plus" aria-label="판매 수량 증가">+</button></div>
+<label for="sales-price">판매 단가 (원)</label><input type="number" id="sales-price" min="0" step="any" required>
+<input type="text" id="sales-memo" maxlength="200" placeholder="메모 (선택 사항)" aria-label="판매 메모 (선택 사항)">
+</div><div class="sales-preview" aria-live="polite"><div><small>판매 후 재고</small><strong id="sales-remaining">—</strong></div><div><small>예상 판매 이익 (원가 기준)</small><strong id="sales-profit">—</strong></div><div class="sales-total-card"><small>총 판매 금액</small><strong id="sales-total">0원</strong></div><button type="submit" class="add-button" id="sales-commit" disabled>판매 등록 확정</button></div>
+</form>
 
             <div class="panel-header">
                 <div>
@@ -358,31 +344,6 @@
     </main>
 </div>
 
-<div class="modal" id="product-modal">
-    <div class="modal-box">
-        <div class="modal-header">
-            <h2 id="modal-title">상품 등록</h2>
-            <button class="close-button" id="close-modal" type="button">×</button>
-        </div>
-
-        <form id="product-form">
-            <label for="product-name">상품명</label>
-            <input type="text" id="product-name" placeholder="상품명을 입력하세요" required>
-
-            <label for="product-price">판매 가격</label>
-            <input type="number" id="product-price" min="0" placeholder="판매 가격" required>
-
-            <label for="product-cost">상품 원가</label>
-            <input type="number" id="product-cost" min="0" placeholder="상품 원가" required>
-
-            <label for="product-stock">현재 재고</label>
-            <input type="number" id="product-stock" min="0" placeholder="재고 수량" required>
-
-            <button type="submit" class="submit-button" id="submit-button">상품 등록</button>
-        </form>
-    </div>
-</div>
-
 <div class="modal" id="inventory-edit-modal">
     <div class="modal-box">
         <div class="modal-header">
@@ -400,6 +361,8 @@
             <label for="edit-inventory-quantity">수량</label>
             <input type="number" id="edit-inventory-quantity" min="1" required>
 
+            <label for="edit-inventory-memo">메모 (선택 사항)</label>
+            <input type="text" id="edit-inventory-memo" maxlength="200" placeholder="메모 입력">
             <button type="submit" class="submit-button">수정 저장</button>
         </form>
     </div>
@@ -449,11 +412,7 @@
     <div class="modal-header"><div><p class="eyebrow">ACCOUNT & DATA</p><h2>계정 설정</h2></div><button class="close-button" type="button" id="close-settings">×</button></div>
     <div class="settings-section"><h3>계정</h3><p id="settings-email" class="settings-email">로그인 정보</p><div class="settings-row"><div><strong>사용 모드</strong><small id="settings-mode-label">FREE</small></div><button type="button" class="outline-button" id="change-mode">모드 변경</button></div></div>
     <div class="settings-section"><h3>데이터 내보내기</h3><p>상품, 재고, 판매 데이터를 파일로 저장합니다.</p><div class="settings-actions"><button type="button" class="outline-button" id="export-csv">CSV 전체 내보내기</button><button type="button" class="primary-button" id="export-excel">Excel 전체 내보내기</button></div></div>
-    <div class="settings-section"><h3>비밀번호 변경</h3><form id="change-password-form" class="settings-form"><label for="new-password">새 비밀번호</label><input type="password" id="new-password" minlength="8" autocomplete="new-password" required placeholder="8자 이상"><label for="confirm-new-password">새 비밀번호 확인</label><input type="password" id="confirm-new-password" minlength="8" autocomplete="new-password" required placeholder="새 비밀번호 다시 입력"><button type="submit" class="outline-button">비밀번호 변경</button></form></div>
-    <div class="settings-section danger-zone"><h3>계정 삭제</h3><p>계정 삭제 시 계정과 연결된 DAXEN 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><button type="button" class="danger-button" id="delete-account">계정 삭제</button></div>
-  </div>
-</div>
-
+    <div class="settings-section"><h3>비밀번호 변경</h3><form id="change-password-form" class="settings-form"><label for="new-password">새 비밀번호</label><input type="password" id="new-password" minlength="12" autocomplete="new-password" required placeholder="12자 이상"><label for="confirm-new-password">새 비밀번호 확인</label><input type="password" id="confirm-new-password" minlength="12" autocomplete="new-password" required placeholder="새 비밀번호 다시 입력"><button type="submit" class="outline-button">비밀번호 변경</button></form></div>
 <div class="settings-section">
     <h3>화면 테마</h3>
     <p>원하는 화면 스타일을 선택하세요.</p>
@@ -470,11 +429,14 @@
         </select>
     </div>
 </div>
+    <div class="settings-section danger-zone"><h3>계정 삭제</h3><p>계정 삭제 시 계정과 연결된 DAXEN 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><button type="button" class="danger-button" id="delete-account">계정 삭제</button></div>
+  </div>
+</div>
 
 <!-- 비밀번호 재설정 -->
 <div class="modal overlay-modal" id="password-reset-modal" aria-hidden="true">
   <div class="modal-box detail-modal"><div class="modal-header"><div><p class="eyebrow">PASSWORD RECOVERY</p><h2>새 비밀번호 설정</h2></div></div>
-    <form id="password-reset-form" class="settings-form"><label for="reset-new-password">새 비밀번호</label><input type="password" id="reset-new-password" minlength="8" required autocomplete="new-password"><label for="reset-confirm-password">새 비밀번호 확인</label><input type="password" id="reset-confirm-password" minlength="8" required autocomplete="new-password"><button type="submit" class="primary-button">비밀번호 저장</button></form>
+    <form id="password-reset-form" class="settings-form"><label for="reset-new-password">새 비밀번호</label><input type="password" id="reset-new-password" minlength="12" required autocomplete="new-password"><label for="reset-confirm-password">새 비밀번호 확인</label><input type="password" id="reset-confirm-password" minlength="12" required autocomplete="new-password"><button type="submit" class="primary-button">비밀번호 저장</button></form>
   </div>
 </div>
 
@@ -482,5 +444,8 @@
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="script.js"></script>
+<dialog id="dx-fields" class="dx-form-dialog" aria-labelledby="dx-fields-title"><form method="dialog"><h2 id="dx-fields-title"></h2><p id="dx-fields-message"></p><div id="dx-fields-inputs"></div><div class="dx-confirm-actions"><button value="cancel" formnovalidate>취소</button><button id="dx-fields-ok" value="ok">수정 저장</button></div></form></dialog>
+<dialog id="dx-notice" class="dx-form-dialog" aria-labelledby="dx-notice-message"><form method="dialog"><h2>안내</h2><p id="dx-notice-message"></p><div class="dx-confirm-actions"><button value="ok">확인</button></div></form></dialog>
+<dialog id="dx-confirm" aria-labelledby="dx-confirm-title" aria-describedby="dx-confirm-message"><form method="dialog"><h2 id="dx-confirm-title">작업 확인</h2><p id="dx-confirm-message"></p><div class="dx-confirm-actions"><button value="cancel" autofocus>취소</button><button id="dx-confirm-ok" value="ok">확인</button></div></form></dialog>
 </body>
 </html>
