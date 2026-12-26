@@ -577,3 +577,30 @@ body.dx-readonly #main-app #product-section .table-wrap td.catalog-actions{text-
   [data-theme=light] #main-app #ai-section #rating{padding:13px}
   [data-theme=light] #main-app .sidebar a[href="#ai-section"] .ai-mark{width:19px;height:19px}
 }
+
+
+/* Product save: neutral action, green confirmation only after successful persistence. */
+#main-app #product-section .row-save,
+#catalog-register #catalog-register-submit{
+  min-inline-size:100px;white-space:nowrap;
+  transition:background-color .16s,border-color .16s,color .16s,transform .12s;
+}
+#main-app #product-section .row-save::before,
+#catalog-register #catalog-register-submit::before{
+  content:"✓";display:inline-block;margin-right:6px;font-weight:850;line-height:1;
+}
+#main-app #product-section .row-save:not(:disabled){
+  background:var(--dx-surface)!important;color:var(--dx-ink)!important;border-color:var(--dx-line)!important;
+}
+#catalog-register #catalog-register-submit:not(:disabled){background:var(--dx-surface);color:var(--dx-ink);border-color:var(--dx-line)}
+#main-app #product-section .row-save:not(:disabled):active,
+#catalog-register #catalog-register-submit:not(:disabled):active{transform:scale(.96)}
+#main-app #product-section .row-save[data-save-feedback="saved"],
+#catalog-register #catalog-register-submit[data-save-feedback="saved"]{
+  background:#137a4b!important;border-color:#137a4b!important;color:#fff!important;opacity:1!important;transform-origin:center;
+}
+@media(prefers-reduced-motion:reduce){
+  #main-app #product-section .row-save,#catalog-register #catalog-register-submit{transition:none}
+  #main-app #product-section .row-save:not(:disabled):active,#catalog-register #catalog-register-submit:not(:disabled):active{transform:none}
+}
+

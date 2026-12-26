@@ -117,11 +117,11 @@
         const pane=document.querySelector('[data-ai-pane]:not([hidden])');
         fade(pane);refresh(true);
     }
-    function intro(){
+    function intro(account=false){
         if(reduce.matches||document.hidden)return;
         if(dismissIntro)return;
         const el=document.createElement('div');el.id='dx-motion-intro';el.setAttribute('aria-hidden','true');
-        el.innerHTML='<div class="dx-intro-lockup">'+logo+'<span>DAXEN</span></div>';document.body.append(el);
+        el.innerHTML='<div class="dx-intro-lockup">'+(document.querySelector('.dx-brand-scene')?'<img class="dx-intro-mark" src="daxen-glass.webp" alt="">':logo)+'<span>DAXEN</span>'+(account?'<small class="dx-entry-success">✓ 로그인 완료</small>':'')+'</div>';document.body.append(el);
         const remove=()=>{el.remove();document.removeEventListener('pointerdown',remove,true);document.removeEventListener('keydown',remove,true);dismissIntro=null;};
         dismissIntro=remove;
         el.addEventListener('animationend',e=>{if(e.target===el)remove();});document.addEventListener('pointerdown',remove,{once:true,capture:true});document.addEventListener('keydown',remove,{once:true,capture:true});setTimeout(remove,2250);
@@ -141,3 +141,4 @@
         if(activeSection)page(activeSection.id);
     });
 })();
+

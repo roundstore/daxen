@@ -149,6 +149,7 @@ function setData(data) {
 
 function clearGuestData() {
     sessionStorage.removeItem("daxenTrialUI");
+    window.DaxenBatch?.clearGuestDraft();
     sessionStorage.removeItem("daxen.operations.v1.daxenTrialUI");
     Object.values(SESSION_KEYS).forEach(key => sessionStorage.removeItem(key));
     LEGACY_TRIAL_KEYS.forEach(key => sessionStorage.removeItem(key));
@@ -419,7 +420,7 @@ function showApp(modeLabel) {
     }
 
     const enteringApp=mainApp&&!mainApp.classList.contains("is-active");
-    if(enteringApp)window.DaxenMotion?.intro?.();
+    if(enteringApp)window.DaxenMotion?.intro?.(storageMode==="cloud"&&!!currentUser?.id);
     mainApp?.classList.add("is-active");
 
     const status = $("account-status");
@@ -444,6 +445,10 @@ function showApp(modeLabel) {
     updatePlanUI();
     window.DaxenShop?.state();
     window.DaxenMotion?.refresh(true);
+    if(enteringApp&&storageMode==="cloud"&&currentUser?.id&&!DAXEN_READONLY){
+        const id=currentUser.id;
+        window.DaxenDesign?.celebrateAccount(id,DAXEN_TEST?"test":"account",()=>storageMode==="cloud"&&currentUser?.id===id&&mainApp.classList.contains("is-active"));
+    }
 }
 
 // ========================================
@@ -557,6 +562,10 @@ function mergeGuestDataIntoAccount(guestData, cloudData) {
 }
 
 async function activateUser(user) {
+    window.DaxenBatch?.loading(true);
+    try { return await activateUserData(user); } finally { window.DaxenBatch?.loading(false); }
+}
+async function activateUserData(user) {
     window.DaxenShop?.reset();
     currentUser = user;
     if (DAXEN_READONLY) {
@@ -738,7 +747,9 @@ function setupAuthUI() {
     const form = $("auth-form");
 
     function setAuthMode(mode) {
+        const changed=authMode!==mode;
         authMode = mode;
+        if(changed){const card=document.querySelector("#auth-screen .login-side");if(card){card.classList.remove("dx-auth-switch-in");void card.offsetWidth;card.classList.add("dx-auth-switch-in")}}
         if (DAXEN_LOCAL) {
             $("auth-password").value = "";
             document.querySelector("#auth-screen .auth-description").textContent = mode==="login"
@@ -974,7 +985,7 @@ async function restoreAuthSession() {
             }
         },true);
         document.addEventListener("submit",event=>{
-            if(storageMode==="cloud" && event.target.matches("form:not(#limit-form)")){
+            if(storageMode==="cloud" && event.target.matches("form:not(#limit-form,#catalog-filter-form)")){
                 event.preventDefault();event.stopImmediatePropagation();
                 showToast("읽기 전용 미리보기 · 저장할 수 없습니다.","error");
             }
@@ -1437,7 +1448,7 @@ function updateSalesTotal() {
     $("sales-remaining").textContent = product && validQuantity && quantity <= product.stock ? `${product.stock-quantity}개` : "—";
     $("sales-profit").textContent = valid ? formatMoney((price-product.cost)*quantity) : "—";
     $("sales-total").textContent = validQuantity && validPrice && Number.isFinite(quantity*price) ? formatMoney(quantity*price) : "0원";
-    $("sales-commit").disabled = !valid;
+    $("sales-commit").disabled = !valid || $("sales-commit").dataset.savePending==="true";
     $("sales-minus").disabled = !product || !validQuantity || quantity-salesUnit < 1;
     $("sales-plus").disabled = !product || !validQuantity || quantity+salesUnit > product.stock;
     if (product) q.max = product.stock; else q.removeAttribute("max");
@@ -1447,6 +1458,39 @@ function updateSalesTotal() {
 // 재고 알림 스타일 및 영역
 // ========================================
 
+function renderDashboardWorkspace(lowStockProducts,now){
+    const stock=$("dx-stock-notices"),recent=$("dx-recent-sales");
+    if(!stock||!recent)return;
+    const empty=(head,detail)=>{
+        const box=dxaiNode("div","","dx-dash-empty");box.append(dxaiNode("strong",head),dxaiNode("span",detail));return box;
+    };
+    stock.replaceChildren();
+    if(!lowStockProducts.length)stock.append(empty("✓ 재고 정상","현재 재고가 부족한 상품이 없어요."));
+    else for(const product of [...lowStockProducts].sort((a,b)=>a.stock-b.stock).slice(0,3)){
+        const row=dxaiNode("div","","dx-dash-row"),info=dxaiNode("div"),b=action("확인 →",()=>goToInventory(product));
+        info.append(dxaiNode("strong",product.name),dxaiNode("span","현재 재고 "+product.stock+"개"));
+        row.append(info,b);stock.append(row);
+    }
+    recent.replaceChildren();
+    const rows=joinedSales().filter(r=>Number.isFinite(+r.createdAt)&&+r.createdAt<=now).sort((a,b)=>b.createdAt-a.createdAt).slice(0,3);
+    if(!rows.length)recent.append(empty("아직 판매 기록이 없어요.","판매를 등록하면 최근 내역이 표시됩니다."));
+    else for(const sale of rows){
+        const row=dxaiNode("div","","dx-dash-row"),info=dxaiNode("div"),date=new Date(+sale.createdAt);
+        info.append(dxaiNode("strong",sale.productName||products.find(p=>p.id===sale.productId)?.name||"상품"),
+            dxaiNode("span",date.toLocaleDateString("ko-KR",{month:"numeric",day:"numeric"})+" · "+Number(sale.quantity).toLocaleString("ko-KR")+"개 판매"));
+        row.append(info,dxaiNode("b",formatMoney(Number(sale.salePrice)*Number(sale.quantity))));
+        recent.append(row);
+    }
+}
+function setupDashboardWorkspace(){
+    const writable=()=>["guest","cloud"].includes(storageMode)&&!(DAXEN_READONLY&&storageMode==="cloud");
+    $("dx-quick-alerts").onclick=()=>$("stock-card-open").click();
+    $("dx-quick-sales-history").onclick=()=>{showWorkspacePage("sales-section");$("sale-history-period").value="all";renderSalesHistory()};
+    $("dx-quick-product").onclick=()=>{if(writable()){showWorkspacePage("product-section");openCatalogRegister()}};
+    $("dx-quick-sale").onclick=()=>{if(writable()){showWorkspacePage("sales-section");suite.open("cart")}};
+    $("dx-quick-stock").onclick=()=>{if(writable()){showWorkspacePage("product-section");showToast("재고를 조정할 상품의 상세 관리를 선택하세요.")}};
+    $("dx-quick-ai").onclick=()=>showWorkspacePage("ai-section");
+}
 function updateDashboard() {
     const productCount = new Set(joinedProducts().filter(isActiveProduct).map(p=>p.familyId||p.id)).size;
 
@@ -1539,6 +1583,7 @@ function updateDashboard() {
         }
     }
 
+    renderDashboardWorkspace(lowStockProducts,now);
     refreshShell();
     renderSalesChart();
 }
@@ -1574,17 +1619,11 @@ function renderProducts() {
     catalogText("catalog-low-threshold",limit.toLocaleString("ko-KR")+"개 이하 · 품절 포함");
     catalogText("catalog-profit-total",formatMoney(overview.profit));
     const totalProfit=$("catalog-profit-total");if(totalProfit)totalProfit.dataset.tone=overview.profit<0?"loss":"gain";
-    let matched=0;
-    const families=new Map();
-    products.forEach((product, index) => {
-        if (productFilter !== "all" && (productFilter === "active") !== isActiveProduct(product)) return;
-        if (![product.name,product.familyName,product.sku].join(" ").toLowerCase().includes(query)) return;
-        matched++;
-        if(!product.familyId){list.appendChild(makeProductRow(product,index));return}
-        const group=families.get(product.familyId)||[];
-        group.push([product,index]);families.set(product.familyId,group);
-    });
-    families.forEach(group=>{
+    const filter=window.DaxenDesign.getFilter();
+    const groups=window.DaxenDesign.catalogGroups(products,productFilter,query,filter);
+    const matched=groups.reduce((n,g)=>n+g.length,0);
+    for(const group of groups){
+        if(!group[0][0].familyId){list.appendChild(makeProductRow(...group[0]));continue}
         const p=group[0][0],head=list.insertRow(),cell=head.insertCell();cell.colSpan=6;head.className='sxGroup';
         const count=group.reduce((a,[x])=>a+x.stock,0);
         let expanded=false,children=[];
@@ -1598,20 +1637,20 @@ function renderProducts() {
         toggle.setAttribute('aria-expanded','false');
         actions.append(toggle,action('옵션 관리 →',()=>goToInventory(p),'detail-link'));
         panel.append(title,actions);cell.append(panel);
-        if(query||(group.length<=4&&[...families.values()].reduce((a,g)=>a+g.length,0)<=10))toggle.click();
-
-    });
+        if(query||filter.price!=='all'||filter.sort!=='default'||(group.length<=4&&matched<=10))toggle.click();
+    }
     $("product-entry").replaceChildren(...(productFilter === "archived" ? [] : [makeProductRow(null, null)]));
     $("product-entry").hidden=!productDirectMode||productFilter==="archived";
     $("catalog-direct").setAttribute("aria-pressed",String(productDirectMode));
     $("catalog-direct").textContent=productDirectMode?"목록 모드":"빠른 입력";
     $("product-section").classList.toggle("direct-mode",productDirectMode);
     const empty=$("catalog-no-results");empty.hidden=list.children.length>0||!products.length;
-    empty.textContent=query?"검색 결과가 없어요.":"해당 판매 상태의 상품이 없어요.";
+    empty.textContent=query||filter.price!=="all"?"조건에 맞는 상품이 없어요.":"해당 판매 상태의 상품이 없어요.";
     document.querySelectorAll("[data-filter]").forEach(b => { b.setAttribute("aria-pressed", String(b.dataset.filter === productFilter)); });
     $("product-filter-count").textContent = `조회 상품 ${matched.toLocaleString("ko-KR")}개 · 옵션 포함`;
     refreshProductDetail();
     updateDashboard();
+    window.DaxenBatch?.sync();
 }
 
 function makeProductRow(product, index) {
@@ -1669,6 +1708,7 @@ function makeProductRow(product, index) {
     save.type = "button";
     save.className = "grid-save row-save";
     save.textContent = "저장";
+    save.setAttribute("aria-label","상품 변경 저장");
     actions.className="catalog-actions";
     const editGroup=dxaiNode("div","","catalog-edit-actions");
     editGroup.append(save);
@@ -1696,7 +1736,7 @@ function makeProductRow(product, index) {
         if(save.disabled||pending)return;
         pending=true;save.disabled=true;
         try{
-            await persistProductValues(values(),product,index);
+            await persistProductValues(values(),product,index,save);
         }finally{pending=false;refresh();}
     }
     for (const input of Object.values(fields)) {
@@ -1712,23 +1752,75 @@ function makeProductRow(product, index) {
         const link=action("상세 관리",()=>goToInventory(product),"catalog-detail");
         const quick=dxaiNode("div","","catalog-row-actions");
         quick.append(link);
-        if(isActiveProduct(product))quick.append(action("수정",()=>setEditing(true),"catalog-edit"));
+        if(isActiveProduct(product)){
+            const edit=action("",()=>setEditing(true),"catalog-edit");
+            edit.setAttribute("aria-label",product.name+" 수정");edit.title="상품 수정";quick.append(edit);
+        }
+        const trash=action("",()=>{
+            if(products[index]!==product||!["guest","cloud"].includes(storageMode)||(typeof DAXEN_READONLY!=="undefined"&&DAXEN_READONLY&&storageMode==="cloud"))return;
+            deleteProduct(index);
+        },"catalog-trash");
+        trash.setAttribute("aria-label",product.name+" 영구 삭제");trash.title="영구 삭제";quick.append(trash);
         actions.prepend(quick);
-        const del=document.createElement("button"); del.type="button"; del.className="grid-delete"; del.textContent="영구 삭제";
-        const archive = document.createElement("button"); archive.type="button"; archive.className="grid-save archive-action"; archive.textContent=isActiveProduct(product)?"판매 종료":"판매 재개";
-        const more=document.createElement("details");more.className="productMore";
-        const trigger=document.createElement("summary");trigger.textContent="⋯";trigger.setAttribute("aria-label",product.name+" 추가 관리");
-        const menu=document.createElement("div");menu.className="productMoreActions";
-        archive.addEventListener("click",()=>{more.open=false;if(products[index]===product) toggleProductArchive(index);});
-        del.addEventListener("click",()=>{more.open=false;if(products[index]===product) deleteProduct(index);});
-        if(isActiveProduct(product))menu.append(action("입출고 관리",()=>{more.open=false;goToInventory(product);chooseOperation("stock");document.querySelector(".operation-tabs")?.scrollIntoView({block:"start"});},"catalog-stock-action"));
-        menu.append(archive,del);more.append(trigger,menu);actions.appendChild(more);
+        const archiveLabel=isActiveProduct(product)?"판매 종료":"판매 재개";
+        const trigger=action("⋯",()=>{
+            if(products[index]!==product||!["guest","cloud"].includes(storageMode)||DAXEN_READONLY&&storageMode==="cloud")return;
+            const safe=fn=>()=>{if(products[index]===product&&["guest","cloud"].includes(storageMode)&&!(DAXEN_READONLY&&storageMode==="cloud"))fn()};
+            const options=[];
+            if(isActiveProduct(product))options.push({label:"입출고 관리",run:safe(()=>{goToInventory(product);chooseOperation("stock");document.querySelector(".operation-tabs")?.scrollIntoView({block:"start"})})});
+            options.push({label:archiveLabel,run:safe(()=>toggleProductArchive(index))});
+            window.DaxenDesign.openProductActions(product.name,options);
+        },"productMore dx-product-more");
+        trigger.setAttribute("aria-label",product.name+" 추가 관리");
+        trigger.setAttribute("aria-haspopup","dialog");
+        actions.appendChild(trigger);
     }
     refresh();
+    if(product)window.DaxenBatch?.decorateRow(row,product);
     return row;
 }
 
-async function persistProductValues(v,product=null,index=null){
+async function showProductSaveFeedback(button){
+    if(!button)return;
+    const originalText=button.textContent,originalLabel=button.getAttribute("aria-label");
+    button.dataset.saveFeedback="saved";
+    button.textContent="저장 완료";
+    button.setAttribute("aria-label","저장 완료");
+    try{
+        if(button.animate && !(typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches)){
+            await button.animate([{transform:"scale(1)"},{transform:"scale(1.10)",offset:.36},{transform:"scale(1)"}],{duration:320,easing:"cubic-bezier(.22,.75,.27,1)"}).finished;
+        }else{
+            // Keep the confirmation readable even when motion is disabled.
+            await new Promise(resolve=>setTimeout(resolve,320));
+        }
+    }catch(_error){/* Cancellation must never affect a successful save. */}
+    finally{
+        delete button.dataset.saveFeedback;
+        button.textContent=originalText;
+        if(originalLabel===null)button.removeAttribute("aria-label");else button.setAttribute("aria-label",originalLabel);
+    }
+}
+
+async function confirmOperationFeedback(button,successMessage,identity){
+    let confirmed=storageMode!=="cloud";
+    try{
+        if(storageMode==="cloud"){
+            clearTimeout(cloudSaveTimer);
+            confirmed=await saveCloudData();
+        }
+        if(identity!==storageMode+":"+String(currentUser?.id||""))return false;
+        if(!confirmed){showToast("서버 저장 실패 · 이 기기의 임시 백업은 유지됩니다. 저장 상태를 확인해 주세요.","error");return false}
+        await showProductSaveFeedback(button);
+        if(identity!==storageMode+":"+String(currentUser?.id||""))return false;
+        showToast(successMessage);
+        return true;
+    }catch(error){
+        console.warn("DAXEN: 저장 확인 실패",error);
+        if(identity===storageMode+":"+String(currentUser?.id||""))showToast("서버 저장 상태를 확인해 주세요.","error");
+        return false;
+    }
+}
+async function persistProductValues(v,product=null,index=null,feedbackButton=null){
     const identity=storageMode+":"+String(currentUser?.id||"");
     const valid=typeof v.name==="string"&&v.name.trim()&&[v.price,v.cost,v.stock].every(n=>Number.isFinite(n)&&n>=0)&&Number.isSafeInteger(v.stock);
     if(!valid||!["guest","cloud"].includes(storageMode)){showToast("입력값과 저장 상태를 확인해 주세요.","error");return false}
@@ -1749,20 +1841,32 @@ async function persistProductValues(v,product=null,index=null){
         $("product-grid-status").textContent="저장 실패 · 다시 입력해 주세요";
         showToast("저장에 실패했습니다. 다시 시도해 주세요.","error");return false;
     }
-    if(storageMode==="cloud")$("account-status").textContent="● 계정 저장 대기 중";
-    if(!product){productFilter="active";$("product-search").value=""}
+    const cloud=storageMode==="cloud";
+    let confirmed=!cloud;
+    if(cloud)$("account-status").textContent="● 계정 저장 대기 중";
+    if(feedbackButton&&cloud){
+        // Use the existing serialized cloud writer; retain the local backup on failure.
+        clearTimeout(cloudSaveTimer);
+        confirmed=await saveCloudData();
+    }
+    if(identity!==storageMode+":"+String(currentUser?.id||""))return true;
+    if(!product){productFilter="active";$("product-search").value="";window.DaxenDesign?.resetFilter()}
+    if(feedbackButton&&confirmed){
+        await showProductSaveFeedback(feedbackButton);
+        if(identity!==storageMode+":"+String(currentUser?.id||""))return true;
+    }
     renderProducts();renderInventoryHistory();renderSalesHistory();
-    $("product-grid-status").textContent=storageMode==="cloud"?"변경 반영 · 계정 저장 상태 확인":"임시 저장 완료";
+    $("product-grid-status").textContent=cloud?(confirmed?"계정에 저장 완료":feedbackButton?"서버 저장 실패 · 임시 백업 유지":"변경 반영 · 계정 저장 상태 확인"):"임시 저장 완료";
     if(!product&&productDirectMode&&!$("catalog-register").open)$("product-entry").querySelector("input")?.focus();
-    if(!product)showToast("상품을 등록했어요.");
+    if(!product&&(!feedbackButton||confirmed))showToast("상품을 등록했어요.");
     return true;
 }
 
 function openCatalogRegister(){
     if(!["guest","cloud"].includes(storageMode))return;
     const dialog=$("catalog-register"),form=$("catalog-single-form");
-    if(dialog.open)return;
-    form.reset();$("catalog-register-profit").textContent="—";dialog.showModal();
+    if(dialog.open||$("catalog-register-submit").disabled)return;
+    form.reset();$("catalog-register-profit").textContent="—";window.DaxenBatch?.restoreDraft();dialog.showModal();
 }
 
 async function deleteProduct(index) {
@@ -1796,6 +1900,7 @@ async function deleteProduct(index) {
     if (storageMode === "cloud") $("account-status").textContent = "● 계정 저장 대기 중";
     renderProducts(); renderInventoryHistory(); renderSalesHistory();
     $("product-grid-status").textContent = storageMode === "cloud" ? "삭제 반영 · 계정 저장 상태 확인" : "임시 저장 완료";
+    window.DaxenBatch?.offerUndo(snapshot,"상품 삭제");
 }
 
 async function toggleProductArchive(index) {
@@ -1804,6 +1909,7 @@ async function toggleProductArchive(index) {
     const ending = isActiveProduct(product);
     if (!await daxenConfirm(`${product.name} 상품을 ${ending ? "판매 종료" : "판매 재개"}할까요? 기존 매출과 재고 기록은 유지됩니다.`)) return;
     if (products[index] !== product) return;
+    const snapshot=JSON.stringify({products,inventoryHistory,salesHistory});
     products[index] = {...product, archived: ending, archivedAt: ending ? new Date().toISOString() : null};
     if (!saveAllData()) {
         products[index] = product;
@@ -1816,6 +1922,7 @@ async function toggleProductArchive(index) {
     renderProducts(); renderInventoryHistory(); renderSalesHistory();
     $("product-grid-status").textContent = ending ? "판매 종료됨 · 기존 매출과 기록 유지" : "판매 재개됨";
     showToast(ending ? "판매 종료 탭으로 이동했습니다. 기존 기록은 유지됩니다." : "판매 중 탭으로 이동했습니다.");
+    window.DaxenBatch?.offerUndo(snapshot,ending?"판매 종료":"판매 재개");
 }
 function setupProductEvents() {
     document.querySelectorAll("[data-filter]").forEach(b => b.addEventListener("click", () => {productFilter=b.dataset.filter; renderProducts();}));
@@ -1824,15 +1931,16 @@ function setupProductEvents() {
     $("catalog-add").onclick=openCatalogRegister;
     $("catalog-direct").onclick=()=>{productDirectMode=!productDirectMode;renderProducts();if(productDirectMode)$("product-entry").querySelector("input")?.focus()};
     const dlg=$("catalog-register"),form=$("catalog-single-form");
-    $("catalog-register-close").onclick=()=>dlg.close();
+    $("catalog-register-close").onclick=()=>{if(!$("catalog-register-submit").disabled)dlg.close()};
+    dlg.addEventListener("cancel",e=>{if($("catalog-register-submit").disabled)e.preventDefault()});
     $("catalog-option-register").addEventListener("click",()=>dlg.close());
     const read=()=>({name:$("catalog-name").value.trim(),price:Number($("catalog-price").value),cost:Number($("catalog-cost").value),stock:Number($("catalog-stock").value)});
-    form.oninput=()=>{const v=read();$("catalog-register-profit").textContent=form.checkValidity()&&v.name?formatMoney((v.price-v.cost)*v.stock):"—"};
+    form.oninput=()=>{window.DaxenBatch?.saveDraft();const v=read();$("catalog-register-profit").textContent=form.checkValidity()&&v.name?formatMoney((v.price-v.cost)*v.stock):"—"};
     form.onsubmit=async e=>{
         e.preventDefault();const btn=$("catalog-register-submit"),v=read();
         if(btn.disabled||!form.checkValidity()||!v.name)return;
         btn.disabled=true;
-        try{if(await persistProductValues(v))dlg.close()}finally{btn.disabled=false}
+        try{if(await persistProductValues(v,null,null,btn)){window.DaxenBatch?.clearDraft();dlg.close()}}finally{btn.disabled=false}
     };
 }
 
@@ -1848,7 +1956,7 @@ function updateStockAdjustment() {
     const valid = !!product && input.value !== "" && Number.isSafeInteger(delta) && Number.isSafeInteger(product.stock + delta) && product.stock + delta >= 0;
     $("stock-preview").textContent = valid ? `${delta > 0 ? "입고 " + delta + "개" : delta < 0 ? "출고 " + Math.abs(delta) + "개" : "변경 없음"} · 변경 후 재고 ${product.stock + delta}개` : "유효한 정수 수량을 입력해 주세요. 재고는 0개 이상이어야 합니다.";
     $("stock-preview").classList.toggle("invalid", !valid);
-    $("stock-commit").disabled = !valid || delta === 0;
+    $("stock-commit").disabled = !valid || delta === 0 || $("stock-commit").dataset.savePending==="true";
     $("stock-minus").disabled = !product || !Number.isSafeInteger(delta - stockAdjustmentUnit) || product.stock + delta - stockAdjustmentUnit < 0;
     $("stock-limit-note").hidden = !product || !Number.isSafeInteger(delta) || product.stock + delta - stockAdjustmentUnit >= 0;
     $("stock-plus").disabled = !product || !Number.isSafeInteger(delta + stockAdjustmentUnit) || !Number.isSafeInteger(product.stock + delta + stockAdjustmentUnit);
@@ -1881,9 +1989,11 @@ function setupInventoryEvents() {
     const form = $("inventory-form");
     const historyList = $("inventory-history");
 
-    form?.addEventListener("submit", event => {
+    form?.addEventListener("submit", async event => {
         event.preventDefault();
         event.stopPropagation();
+        const button=$("stock-commit");if(button.dataset.savePending==="true")return;
+        const identity=storageMode+":"+String(currentUser?.id||"");
 
         const productId = $("inventory-product").value;
         const delta = Number($("inventory-quantity").value);
@@ -1945,17 +2055,15 @@ function setupInventoryEvents() {
             return;
         }
 
+        button.dataset.savePending="true";button.disabled=true;
         form.reset();
         resetStockAdjustment();
 
         renderProducts();
         renderInventoryHistory();
 
-        showToast(
-            type === "in"
-                ? "입고가 등록되었습니다!"
-                : "출고가 등록되었습니다!"
-        );
+        try{await confirmOperationFeedback(button,type==="in"?"입고가 등록되었습니다!":"출고가 등록되었습니다!",identity)}
+        finally{delete button.dataset.savePending;updateStockAdjustment()}
     });
 
     historyList?.addEventListener("click", event => {
@@ -2214,9 +2322,11 @@ function setupSalesEvents() {
     quantityInput?.addEventListener("input", updateSalesTotal);
     priceInput?.addEventListener("input", updateSalesTotal);
 
-    form?.addEventListener("submit", event => {
+    form?.addEventListener("submit", async event => {
         event.preventDefault();
         event.stopPropagation();
+        const button=$("sales-commit");if(button.dataset.savePending==="true")return;
+        const identity=storageMode+":"+String(currentUser?.id||"");
 
         const productId = $("sales-product").value;
         if (productId !== detailProductId || $("inventory-section").hidden) return;
@@ -2276,12 +2386,14 @@ function setupSalesEvents() {
             return;
         }
 
+        button.dataset.savePending="true";button.disabled=true;
         form.reset();
 
         renderProducts();
         renderSalesHistory();
 
-        showToast("판매가 등록되었습니다! · 저장 상태를 확인해 주세요.");
+        try{await confirmOperationFeedback(button,"판매가 등록되었습니다!",identity)}
+        finally{delete button.dataset.savePending;updateSalesTotal()}
     });
 
     historyList?.addEventListener("click", event => {
@@ -2798,14 +2910,6 @@ function applyTheme(theme) {
     const selectedTheme = theme === "dark" ? "dark" : "light";
 
     document.documentElement.setAttribute("data-theme", selectedTheme);
-    document.querySelectorAll("[data-theme-choice]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.themeChoice===selectedTheme)));
-
-    const themeSelect = $("theme-select");
-
-    if (themeSelect) {
-        themeSelect.value = selectedTheme;
-    }
-
     document.querySelector('meta[name="theme-color"]')
         ?.setAttribute(
             "content",
@@ -2824,17 +2928,16 @@ function initializeTheme() {
 
     applyTheme(savedTheme);
 
-    $("theme-select")?.addEventListener("change", event => {
-        const selectedTheme = event.target.value === "dark" ? "dark" : "light";
-
-        applyTheme(selectedTheme);
-
-        try {
-            localStorage.setItem(DAXEN_THEME_KEY, selectedTheme);
-        } catch (error) {
-            console.warn("테마 설정을 저장하지 못했습니다.", error);
-        }
-    });
+}
+ 
+function setThemePreference(theme) {
+    const selectedTheme = theme === "dark" ? "dark" : "light";
+    applyTheme(selectedTheme);
+    try {
+        localStorage.setItem(DAXEN_THEME_KEY, selectedTheme);
+    } catch (error) {
+        console.warn("테마 설정을 저장하지 못했습니다.", error);
+    }
 }
 
 function initializeApp() {
@@ -2861,6 +2964,7 @@ function initializeApp() {
     setupUnified();
 
     setupNavigation();
+    setupDashboardWorkspace();
     try {
         setupDaxenAI();
     } catch (error) {
@@ -2906,7 +3010,6 @@ function initializeApp() {
     periodPicker.addEventListener("keydown",e=>{if(e.key==="Escape"&&periodPicker.open){e.preventDefault();periodPicker.open=false;periodSummary.focus();}});
     document.addEventListener("click",e=>{if(periodPicker.open&&!periodPicker.contains(e.target))periodPicker.open=false;});
     document.querySelectorAll("[data-operation]").forEach(b=>b.onclick=()=>chooseOperation(b.dataset.operation));
-    document.querySelectorAll("[data-theme-choice]").forEach(b=>b.onclick=()=>{const s=$("theme-select");s.value=b.dataset.themeChoice;s.dispatchEvent(new Event("change"));});
     setupSalesPicker();
 
     renderProducts();
@@ -3286,34 +3389,41 @@ function dxaiDrawChart(){
     const ctx=canvas.getContext('2d');if(!ctx)return;ctx.scale(dpr,dpr);
     const rows=dxaiReport.chart.slice(-dxaiChartDays).map(r=>({...r,revenue:r[trendKey]}));
     const fmt=trendKey==='quantity'?dxaiQty:dxaiMoney;
-    const caption={revenue:'매출',profit:'매출총이익',quantity:'순판매량'}[trendKey];
+    const mode=$('dxai-chart-mode')?.value||'line',bars=mode==='bar',cumulative=mode==='cumulative';
+    const caption={revenue:'매출',profit:'매출총이익',quantity:'순판매량'}[trendKey]+(cumulative?' 기간 누적':'');
     $('trend-title').textContent=caption+' 추이';
-    $('dxai-chart-caption').textContent='최근 '+dxaiChartDays+'일 · '+(dxaiReport.historical?'선택일 마감':'오늘 집계 중(점선)')+' · '+caption;
+    $('dxai-chart-caption').textContent='최근 '+dxaiChartDays+'일 · '+(dxaiReport.historical?'선택일 마감':bars?'오늘 집계 중(연한 막대)':'오늘 집계 중(점선)')+' · '+caption;
     const overlay=trendKey==='revenue'&&rows.every(r=>Number.isFinite(r.profit));
     $('dxaiProfitLegend').hidden=!overlay;
     $('dxai-chart-caption').textContent+=trendKey==='revenue'&&!overlay?' · 원가 누락으로 이익 비교 보류':'';
     if(rows.some(r=>!Number.isFinite(r.revenue))){dxaiChartGeometry=null;$('dxai-chart-value').textContent='판매 원가가 누락된 기간입니다.';canvas.setAttribute('aria-label','원가 누락');return;}
+    const total=rows.reduce((v,r)=>v+r.revenue,0),profitTotal=overlay?rows.reduce((v,r)=>v+r.profit,0):null;
+    if(cumulative){let sum=0,profit=0;for(const r of rows){r.revenue=(sum+=r.revenue);if(overlay)r.profit=(profit+=r.profit)}}
     const numbers=rows.flatMap(r=>overlay?[r.revenue,r.profit]:[r.revenue]),min=Math.min(0,...numbers),max=Math.max(...numbers,1),top=Math.ceil((max-min)/4)*4;
     const left=w<350?46:67,right=w-14,upper=21,bottom=h-30,style=getComputedStyle(document.documentElement),grid=style.getPropertyValue('--dx-line').trim(),ink=style.getPropertyValue('--dx-muted').trim(),blue=chartTone(trendKey);
     const moneyLabel=v=>v>=100000000?dxaiNumber(v/100000000)+'억':v>=10000?dxaiNumber(v/10000)+'만':dxaiNumber(v);
     ctx.font='11px sans-serif';ctx.fillStyle=ink;ctx.strokeStyle=grid;ctx.lineWidth=1;ctx.textAlign='right';
     for(let i=0;i<=4;i++){const yy=upper+(bottom-upper)*i/4;ctx.beginPath();ctx.moveTo(left,yy);ctx.lineTo(right,yy);ctx.stroke();ctx.fillText(moneyLabel(min+top*(4-i)/4),left-7,yy+4);}
-    const points=rows.map((r,i)=>({x:left+(right-left)*i/(rows.length-1),y:bottom-(bottom-upper)*(r.revenue-min)/top,...r}));
+    const points=rows.map((r,i)=>({x:left+(right-left)*(rows.length===1?.5:i/(rows.length-1)),y:bottom-(bottom-upper)*(r.revenue-min)/top,...r}));
     const path=()=>{ctx.beginPath();points.forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));};
-    path();const zeroY=bottom-(bottom-upper)*(0-min)/top;ctx.lineTo(right,zeroY);ctx.lineTo(left,zeroY);ctx.closePath();const fade=ctx.createLinearGradient(0,upper,0,bottom);fade.addColorStop(0,blue+'26');fade.addColorStop(1,blue+'04');ctx.fillStyle=fade;ctx.fill();
+    const zeroY=bottom-(bottom-upper)*(0-min)/top;
+    const barWidth=Math.max(1,Math.min(18,(right-left)/Math.max(1,points.length)*.8)/(overlay?2:1));
+    const drawBar=(p,y,tone,other=false)=>{ctx.fillStyle=tone;ctx.globalAlpha=!dxaiReport.historical&&p===points.at(-1)?.48:other?.65:.9;ctx.fillRect(p.x-barWidth/2+(overlay?(other?barWidth/2:-barWidth/2):0),Math.min(y,zeroY),barWidth,Math.abs(y-zeroY));ctx.globalAlpha=1};
+    if(bars){for(const p of points)drawBar(p,p.y,blue)}else{
+    path();ctx.lineTo(right,zeroY);ctx.lineTo(left,zeroY);ctx.closePath();const fade=ctx.createLinearGradient(0,upper,0,bottom);fade.addColorStop(0,blue+'26');fade.addColorStop(1,blue+'04');ctx.fillStyle=fade;ctx.fill();
     ctx.lineWidth=2;ctx.strokeStyle=blue;ctx.lineJoin='round';
     if(points.length>1){ctx.beginPath();points.slice(0,-1).forEach((p,i)=>i?ctx.lineTo(p.x,p.y):ctx.moveTo(p.x,p.y));ctx.stroke();
-      if(!dxaiReport.historical)ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(points.at(-2).x,points.at(-2).y);ctx.lineTo(points.at(-1).x,points.at(-1).y);ctx.stroke();ctx.setLineDash([]);}
-    for(const [i,p] of points.entries()){if(points.length<=7||i===points.length-1){ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle=blue;ctx.fill();}if(i===0||i===points.length-1||i===Math.floor((points.length-1)/2)){ctx.fillStyle=ink;ctx.textAlign=i===0?'left':i===points.length-1?'right':'center';ctx.fillText(dxaiDate(p.date),p.x,bottom+19);}}
+      if(!dxaiReport.historical)ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(points.at(-2).x,points.at(-2).y);ctx.lineTo(points.at(-1).x,points.at(-1).y);ctx.stroke();ctx.setLineDash([]);}}
+    for(const [i,p] of points.entries()){if(!bars&&(points.length<=7||i===points.length-1)){ctx.beginPath();ctx.arc(p.x,p.y,3.5,0,Math.PI*2);ctx.fillStyle=blue;ctx.fill();}if(i===0||i===points.length-1||i===Math.floor((points.length-1)/2)){ctx.fillStyle=ink;ctx.textAlign=i===0?'left':i===points.length-1?'right':'center';ctx.fillText(dxaiDate(p.date),p.x,bottom+19);}}
     if(overlay){
         const gold=chartTone('profit'),y=p=>bottom-(bottom-upper)*(p.profit-min)/top;
         ctx.strokeStyle=gold;ctx.lineWidth=2;
-        if(points.length>1){ctx.beginPath();points.slice(0,-1).forEach((p,i)=>i?ctx.lineTo(p.x,y(p)):ctx.moveTo(p.x,y(p)));ctx.stroke();
+        if(bars){for(const p of points)drawBar(p,y(p),gold,true)}else if(points.length>1){ctx.beginPath();points.slice(0,-1).forEach((p,i)=>i?ctx.lineTo(p.x,y(p)):ctx.moveTo(p.x,y(p)));ctx.stroke();
             if(!dxaiReport.historical)ctx.setLineDash([5,4]);ctx.beginPath();ctx.moveTo(points.at(-2).x,y(points.at(-2)));ctx.lineTo(points.at(-1).x,y(points.at(-1)));ctx.stroke();ctx.setLineDash([]);}
-        points.forEach((p,i)=>{if(points.length<=7||i===points.length-1){ctx.beginPath();ctx.arc(p.x,y(p),3,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill()}});
+        points.forEach((p,i)=>{if(!bars&&(points.length<=7||i===points.length-1)){ctx.beginPath();ctx.arc(p.x,y(p),3,0,Math.PI*2);ctx.fillStyle=gold;ctx.fill()}});
     }
     dxaiChartGeometry={points,fmt,caption,overlay};
-    const total=rows.reduce((s,r)=>s+r.revenue,0);$('dxai-chart-value').textContent='기간 합계 '+fmt(total)+(overlay?' · 매출총이익 '+fmt(rows.reduce((a,r)=>a+r.profit,0)):'')+' · '+(rows.some(r=>r.count)?'그래프에 마우스를 올리거나 터치해 날짜별 확인':'판매 기록 없음');
+    $('dxai-chart-value').textContent='기간 합계 '+fmt(total)+(overlay?' · 매출총이익 '+fmt(profitTotal):'')+' · '+(rows.some(r=>r.count)?'그래프에 마우스를 올리거나 터치해 날짜별 확인':'판매 기록 없음');
     canvas.setAttribute('aria-label',rows.map(r=>dxaiDate(r.date)+' '+caption+' '+fmt(r.revenue)+(overlay?' / 매출총이익 '+fmt(r.profit):'')).join(', '));
 }
 function dxaiShowPage(page,scroll=true){
@@ -3362,6 +3472,7 @@ function setupDaxenAI(){
     document.querySelectorAll('[data-ai-jump]').forEach(b=>b.addEventListener('click',()=>{if(b.dataset.aiJump==='products')dxaiProductFilter='all';dxaiShowPage(b.dataset.aiJump);}));
     document.querySelectorAll('[data-ai-config]').forEach(b=>b.addEventListener('click',()=>dxaiOpenConfig(b.dataset.aiConfig)));
     document.querySelectorAll('[data-ai-chart-days]').forEach(b=>b.addEventListener('click',()=>{dxaiChartDays=Number(b.dataset.aiChartDays);document.querySelectorAll('[data-ai-chart-days]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));dxaiDrawChart();}));
+    $('dxai-chart-mode')?.addEventListener('change',dxaiDrawChart);
     $('dxai-chart').addEventListener('pointermove',e=>{if(!dxaiChartGeometry)return;const x=e.clientX-$('dxai-chart').getBoundingClientRect().left,p=dxaiChartGeometry.points.reduce((a,b)=>Math.abs(a.x-x)<Math.abs(b.x-x)?a:b);$('dxai-chart-value').textContent=dxaiDate(p.date)+' '+dxaiChartGeometry.caption+' '+dxaiChartGeometry.fmt(p.revenue)+(dxaiChartGeometry.overlay?' · 매출총이익 '+dxaiMoney(p.profit):'');});
     $('dxai-chart').addEventListener('pointerleave',()=>dxaiDrawChart());
     $('dxai-question-search').addEventListener('input',dxaiRenderQuestions);
@@ -3387,13 +3498,15 @@ function savePrefs(){
 }
 function loadPreferences(){
     if($("return-dialog").open)$("return-dialog").close();
-    prefs={limit:5,notify:true,read:[],fold:false,started:products.length>0||salesHistory.length>0};
+    prefs={limit:5,notify:true,read:[],notices:[],noticeActive:[],fold:false,started:products.length>0||salesHistory.length>0};
     try{const v=JSON.parse((storageMode==='cloud'?localStorage:sessionStorage).getItem(prefKey())||'{}');
         if(Number.isInteger(v.limit)&&v.limit>=0&&v.limit<=999999)prefs.limit=v.limit;
-        if(Array.isArray(v.read))prefs.read=v.read;
+        if(Array.isArray(v.read))prefs.read=v.read.filter(k=>typeof k==='string');
+        if(Array.isArray(v.notices))prefs.notices=v.notices.filter(r=>r&&typeof r.key==='string'&&typeof r.productId==='string'&&typeof r.name==='string'&&typeof r.msg==='string'&&['품절','재고 부족','안내'].includes(r.type)&&Number.isFinite(r.at)&&typeof r.read==='boolean');
+        if(Array.isArray(v.noticeActive))prefs.noticeActive=v.noticeActive.filter(k=>typeof k==='string');
         for(const k of ['notify','fold','started'])if(typeof v[k]==='boolean')prefs[k]=v[k];
     }catch{}
-    inboxFilter='전체';$('finder').value='';$('limit').value=prefs.limit;$('notify').checked=prefs.notify;
+    inboxFilter='전체';window.DaxenDesign?.resetFilter();productFilter='active';$('product-search').value='';$('finder').value='';$('limit').value=prefs.limit;$('notify').checked=prefs.notify;
     $('matches').replaceChildren();$('item-analysis').replaceChildren();closeFloats();applyFold();selectPref(0);
 }
 function action(label,run,cls=''){
@@ -3432,27 +3545,33 @@ function inboxItems(){
     return rows;
 }
 function renderInbox(){
-    const rows=inboxItems(),keys=new Set(rows.map(r=>r.key)),read=new Set(prefs.read.filter(k=>keys.has(k)));
-    if(read.size!==prefs.read.length){prefs.read=[...read];savePrefs()}
-    const left=rows.length-read.size;
+    const snapshot=window.DaxenDesign.syncNotices(prefs.notices,prefs.noticeActive,inboxItems(),prefs.read);
+    prefs.notices=snapshot.notices;prefs.noticeActive=snapshot.active;
+    if(snapshot.changed||prefs.read.length){prefs.read=[];savePrefs()}
+    const rows=prefs.notices.slice().reverse(),left=rows.filter(r=>!r.read).length;
     $('unread').hidden=!prefs.notify||!left;$('unread').textContent=left>99?'99+':left;
     $('bell').setAttribute('aria-label','재고 알림 · 읽지 않음 '+left+'건');
+    if(prefs.notify&&snapshot.unreadAdded)window.DaxenDesign.ringBell();
     const tabs=$('inbox-tabs'),list=$('inbox-list');tabs.replaceChildren();list.replaceChildren();
     const filter=t=>rows.filter(r=>t==='전체'||t===r.type);
     for(const t of ['전체','품절','재고 부족','안내']){
         const b=action(t+' '+filter(t).length,()=>{inboxFilter=t;renderInbox()});b.setAttribute('aria-pressed',String(inboxFilter===t));tabs.append(b);
     }
     for(const r of filter(inboxFilter)){
-        const b=action('',()=>{read.add(r.key);prefs.read=[...read];savePrefs();closeFloats();renderInbox();goToInventory(r.p)},'notice-row');
-        b.dataset.kind=r.type;b.classList.toggle('seen',read.has(r.key));
-        const info=dxaiNode('span');info.append(dxaiNode('strong',r.p.name),dxaiNode('small',r.msg));
-        b.append(dxaiNode('b',r.type),info,dxaiNode('span','›'));list.append(b);
+        const b=action('',()=>{
+            r.read=true;savePrefs();renderInbox();
+            const p=joinedProducts().find(p=>String(p.id)===r.productId);
+            if(p){closeFloats();goToInventory(p)}
+        },'notice-row');
+        b.dataset.kind=r.type;b.classList.toggle('seen',r.read);
+        const info=dxaiNode('span');info.append(dxaiNode('strong',r.name),dxaiNode('small',r.msg),dxaiNode('small',new Date(r.at).toLocaleString('ko-KR')));
+        b.append(dxaiNode('b',r.type),info,dxaiNode('span',r.read?'✓':'›'));list.append(b);
     }
     if(!list.childElementCount)list.append(dxaiEmpty('해당 알림이 없습니다.'));
     $('read-all').disabled=!left;
 }
 function newProduct(){
-    productFilter='active';$('product-search').value='';showWorkspacePage('product-section');renderProducts();openCatalogRegister();
+    productFilter='active';$('product-search').value='';window.DaxenDesign?.resetFilter();showWorkspacePage('product-section');renderProducts();openCatalogRegister();
 }
 function refreshShell(){
     $('limit-message').textContent='재고 '+prefs.limit+'개 이하 상품';renderInbox();
@@ -3461,16 +3580,41 @@ function refreshShell(){
     if(!products.length)empty.append(dxaiNode('div','','bot'),dxaiNode('strong','등록된 상품이 없어요.'),action('첫 상품 등록',newProduct,'dxai-button dxai-primary'));
     guide.hidden=prefs.started||online.products.length>0;
     if(!guide.hidden){
-        const block=dxaiNode('div');block.append(dxaiNode('h3','DAXEN 시작하기'));
-        const done=[products.length>0,products.some(p=>p.baseStock>0)||inventoryHistory.some(h=>h.type==='in'),salesHistory.length>0];
-        const steps=[['상품 등록',newProduct],['재고 입력',()=>{const p=products.find(isActiveProduct);p?goToInventory(p):newProduct()}],['판매 등록',()=>{if(products.some(isActiveProduct)){showWorkspacePage('sales-section');suite.open('cart')}else newProduct()}],['분석 보기',()=>{prefs.started=true;savePrefs();guide.hidden=true;showWorkspacePage('ai-section')}]];
-        steps.forEach(([label,fn],i)=>block.append(action((done[i]?'✓ ':i+1+'. ')+label,fn,'dxai-button')));
-        guide.append(dxaiNode('div','','bot'),block,action('닫기',()=>{prefs.started=true;savePrefs();guide.hidden=true},'dxai-text-button'));
+        const done=[products.length>0,products.some(p=>p.baseStock>0)||inventoryHistory.some(h=>h.type==='in'),salesHistory.length>0,false];
+        const steps=[
+            ['상품 등록','첫 상품을 등록해 보세요.',newProduct],
+            ['재고 입력','보유한 수량을 기록해 보세요.',()=>{const p=products.find(isActiveProduct);p?goToInventory(p):newProduct()}],
+            ['판매 등록','판매 내역을 추가해 보세요.',()=>{if(products.some(isActiveProduct)){showWorkspacePage('sales-section');suite.open('cart')}else newProduct()}],
+            ['분석 보기','매출과 재고 분석을 확인하세요.',()=>{prefs.started=true;savePrefs();guide.hidden=true;showWorkspacePage('ai-section')}]
+        ];
+        const completed=done.filter(Boolean).length,next=done.indexOf(false);
+        const intro=dxaiNode('div','','dx-guide-intro'),art=dxaiNode('div','','dx-guide-art'),bot=dxaiNode('div','','bot');
+        art.setAttribute('aria-hidden','true');art.append(bot);
+        const copy=dxaiNode('div','','dx-guide-copy');
+        copy.append(dxaiNode('h3','DAXEN 시작하기'),dxaiNode('p',steps[next][1]));
+        intro.append(art,copy);
+        const block=dxaiNode('div','','dx-guide-content'),head=dxaiNode('div','','dx-guide-head');
+        const progress=dxaiNode('progress','','dx-guide-progress');progress.max=steps.length;progress.value=completed;
+        progress.setAttribute('aria-label','시작하기 진행률');
+        head.append(dxaiNode('strong',completed+' / '+steps.length+' 단계 완료','dx-guide-count'),progress,
+            action('닫기',()=>{prefs.started=true;savePrefs();guide.hidden=true},'dx-guide-close'));
+        const row=dxaiNode('div','','dx-guide-steps');
+        steps.forEach(([label,description,fn],i)=>{
+            const state=done[i]?'done':i===next?'current':'pending';
+            const b=action('',fn,'dx-guide-step');
+            b.dataset.state=state;b.setAttribute('aria-label',label+(done[i]?' · 완료':i===next?' · 다음 단계':''));
+            if(i===next)b.setAttribute('aria-current','step');
+            const number=dxaiNode('span',done[i]?'✓':String(i+1),'dx-guide-number');number.setAttribute('aria-hidden','true');
+            b.append(number,dxaiNode('strong',label),dxaiNode('span',done[i]?'완료':i===next?'시작 →':'→','dx-guide-step-status'));
+            if(DAXEN_READONLY&&storageMode==="cloud"&&i<3)b.disabled=true;
+            row.append(b);
+        });
+        block.append(head,row);guide.append(intro,block);
     }
 }
 function selectPref(n){
     document.querySelectorAll('#pref-tabs button').forEach((b,i)=>b.setAttribute('aria-pressed',String(n===i)));
-    document.querySelectorAll('#pref-views>.settings-section').forEach((el,i)=>el.hidden=![ [0,6],[1],[4],[5],[2],[3,7] ][n].includes(i));
+    document.querySelectorAll('#pref-views>.settings-section').forEach((el,i)=>el.hidden=![ [0,5],[1],[4],[2] ][n].includes(i));
 }
 function setupUnified(){
     const menu=document.querySelector('.sidebar .menu');
@@ -3485,11 +3629,11 @@ function setupUnified(){
     $('finder').oninput=searchAll;$('finder').onfocus=searchAll;$('finder').onclick=searchAll;
     $('finder').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing&&!$('matches').hidden)$('matches').querySelector('button')?.click()};
     $('bell').onclick=()=>{const open=$('inbox').hidden;closeFloats();if(open){renderInbox();$('inbox').hidden=false;$('bell').setAttribute('aria-expanded','true')}};
-    $('read-all').onclick=()=>{prefs.read=inboxItems().map(r=>r.key);savePrefs();renderInbox()};
-    $('alert-prefs').onclick=()=>{closeFloats();$('open-settings').click();selectPref(3)};
+    $('read-all').onclick=()=>{prefs.notices.forEach(r=>r.read=true);savePrefs();renderInbox()};
+    $('alert-prefs').onclick=()=>{closeFloats();$('open-settings').click();selectPref(2)};
     document.addEventListener('click',e=>{if(!e.target.closest('.finder,#bell,#inbox,#stock-card-open'))closeFloats()});
     document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeFloats();if(!document.querySelector('dialog[open]'))closeModal('settings-modal')}});
-    ['계정 정보','구독 및 요금제','화면 설정','알림 설정','데이터 관리'].forEach((t,i)=>$('pref-tabs').append(action(t,()=>selectPref(i))));
+    ['계정 정보','구독 및 요금제','알림 설정','데이터 관리'].forEach((t,i)=>$('pref-tabs').append(action(t,()=>selectPref(i))));
     selectPref(0);
     $('open-settings').addEventListener('click',()=>{selectPref(0);$('limit').value=prefs.limit;$('notify').checked=prefs.notify});
     $('limit-form').onsubmit=e=>{e.preventDefault();prefs.limit=Number($('limit').value);prefs.notify=$('notify').checked;
@@ -3715,7 +3859,7 @@ function commitReturnChange(sale,entries){
 }
 function openReturnDialog(sale){
     const dialog=$("return-dialog"),form=$("return-form");
-    if(dialog.open||!salesHistory.includes(sale)||!['guest','cloud'].includes(storageMode))return;
+    if(dialog.open||$("return-commit").dataset.savePending==="true"||!salesHistory.includes(sale)||!['guest','cloud'].includes(storageMode))return;
     const scopeUser=currentUser?.id,scopeMode=storageMode;
     const t=returnSummary(sale),remaining=Number(sale.quantity)-t.quantity;
     if(remaining<=0)return showToast("이미 전체 반품된 판매 기록입니다.","error");
@@ -3733,7 +3877,7 @@ function openReturnDialog(sale){
         amount.max=Number.isFinite(max)?Math.max(0,max):0;
         if(reset)amount.value=Number.isFinite(max)?Math.max(0,max):0;
         const valid=Number.isSafeInteger(n)&&n>=1&&n<=remaining&&amount.value!==""&&Number.isFinite(Number(amount.value))&&Number(amount.value)>=0&&Number(amount.value)<=max+1e-7;
-        $("return-commit").disabled=!valid;
+        $("return-commit").disabled=!valid||$("return-commit").dataset.savePending==="true";
         const value=Number(amount.value),cost=hasValidCostSnapshot(sale)?Number(sale.costSnapshot):null;
         const profit=normal()?(cost===null?null:-value+n*cost):-value;
         preview.replaceChildren(
@@ -3744,17 +3888,21 @@ function openReturnDialog(sale){
     };
     q.oninput=()=>sync(true);amount.oninput=()=>sync();form.onchange=()=>sync();
     sync(true);
-    form.onsubmit=e=>{
+    form.onsubmit=async e=>{
         e.preventDefault();
+        const button=$("return-commit");if(button.dataset.savePending==="true")return;
         if(scopeMode!==storageMode||scopeUser!==currentUser?.id||!salesHistory.includes(sale)){dialog.close();return showToast("계정 또는 데이터가 변경되었습니다.","error");}
         const r={id:createId(),quantity:Number(q.value),refund:Number(amount.value),restock:normal(),memo:$("return-memo").value.trim().slice(0,200),createdAt:Date.now()};
         const current=returnSummary(sale).entries;
         const proposed=[...current,r];
         if(!form.checkValidity()){form.reportValidity();return;}
         try{window.DaxenAnalytics.returnTotals({...sale,returns:proposed});}catch{error.textContent="반품 가능 수량과 환불 금액을 확인하세요.";return;}
-        $("return-commit").disabled=true;
-        dialog.close();
-        if(commitReturnChange(sale,proposed))showToast("반품 기록을 저장했어요. 재고와 매출에 반영했습니다.");
+        button.disabled=true;
+        if(!commitReturnChange(sale,proposed)){sync();return;}
+        button.dataset.savePending="true";
+        const identity=storageMode+":"+String(currentUser?.id||"");
+        try{await confirmOperationFeedback(button,"반품 기록을 저장했어요. 재고와 매출에 반영했습니다.",identity)}
+        finally{delete button.dataset.savePending;if(identity===storageMode+":"+String(currentUser?.id||"")&&dialog.open)dialog.close()}
     };
     $("return-cancel").onclick=()=>dialog.close();
     dialog.showModal();
@@ -3795,7 +3943,7 @@ const suite=(()=>{
   book={goals:{},expenses:[],suppliers:[],orders:[],runs:[]};
   try{Object.assign(book,JSON.parse(db().getItem(owner)||'{}'))}catch{book=null}
   el('sxFamily').replaceChildren();el('sxDev').hidden=!dev;el('sxPlan').selectedIndex=2;
-  el('sxMetric').value='revenue';el('sxDays').value='7';el('sxOverlay').checked=true;el('sale-history-find').value='';el('sale-history-period').value='today';el('sale-history-day').value='';el('sale-period-picker').open=false;access();
+  el('sxMetric').value='revenue';el('sxDays').value='7';if(el('sxChartMode'))el('sxChartMode').value='cumulative';el('sxOverlay').checked=true;el('sale-history-find').value='';el('sale-history-period').value='today';el('sale-history-day').value='';el('sale-period-picker').open=false;access();
  }
  function access(){
   level=dev?el('sxPlan').selectedIndex:Math.max(0,plans.indexOf(subscriptionPlan));
@@ -3846,15 +3994,17 @@ const suite=(()=>{
   if(overlay&&!known)el('sxTrendLegend').textContent+=' · 원가 누락으로 이익 비교 보류';
   el('sxTitle').textContent=el('sxMetric').selectedOptions[0].text+' 추이';
   el('sxTotal').textContent=missing?'원가 누락':unit(sum(rows,metric));
+  const mode=el('sxChartMode')?.value||'cumulative';
+  if(mode==='cumulative')el('sxTrendLegend').textContent='기간 누적 · '+el('sxTrendLegend').textContent;else if(mode==='bar')el('sxTrendLegend').textContent=el('sxTrendLegend').textContent.replace('(점선)','(연한 막대)');
   const graph=el('sxGraph');graph.replaceChildren();graph.onclick=null;graph.onkeydown=null;el('sxHint').textContent='';
   if(missing)graph.innerHTML='<div class="noSales">판매 원가가 누락된 기간이에요.</div>';
   if(!missing){
-   if(!rows.length)graph.innerHTML='<div class="noSales">이 기간에는 판매·반품 기록이 없어요.</div>';else if(n===1){
+   if(!rows.length){graph.innerHTML='<div class="noSales">이 기간에는 판매·반품 기록이 없어요.</div>';if(storageMode==='guest'&&window.DaxenBatch){const sample=action('예시 그래프 보기',()=>window.DaxenBatch.sampleChart(),'dx-sample-open');sample.onclick=e=>{e.stopPropagation();window.DaxenBatch.sampleChart()};graph.firstChild.append(sample)}}else if(n===1){
     const hourly=Array(new Date(now).getHours()+1).fill(0),other=hourly.slice();
     for(const e of rows){const h=new Date(+e.createdAt).getHours();hourly[h]+=e[metric];if(shown)other[h]+=e.profit;}
-    plot(graph,hourly,i=>i+'시',unit,el('sxHint'),metric,{partial:partial,secondary:shown?other:null})
-   }else plot(graph,values,i=>ymd(steps[i]).slice(n===12?0:5,n===12?7:10),unit,el('sxHint'),metric,{partial:partial,secondary:shown?steps.slice(0,-1).map((a,i)=>sum(between(rows,a,steps[i+1]),'profit')):null});
-   graph.onclick=()=>details(false);
+    plot(graph,hourly,i=>i+'시',unit,el('sxHint'),metric,{partial:partial,secondary:shown?other:null,mode})
+   }else plot(graph,values,i=>ymd(steps[i]).slice(n===12?0:5,n===12?7:10),unit,el('sxHint'),metric,{partial:partial,secondary:shown?steps.slice(0,-1).map((a,i)=>sum(between(rows,a,steps[i+1]),'profit')):null,mode});
+   graph.onclick=e=>{if(e.target?.tagName!=='CANVAS')details(false)};
    graph.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();details(false)}};
   }
   const prior=new Map();
@@ -3891,7 +4041,9 @@ const suite=(()=>{
   if(pie){
    const ring=dxaiNode('div','','sxRing');ring.style.background='conic-gradient('+stops.join(',')+')';const center=dxaiNode('strong',won(total));ring.append(center);share.prepend(ring);
    const hit=e=>{const a=ring.getBoundingClientRect(),x=e.clientX-a.left-a.width/2,y=e.clientY-a.top-a.height/2;if(Math.hypot(x,y)<a.width*.35)return -1;let v=((Math.atan2(y,x)/Math.PI/2+1.25)%1)*total;return list.findIndex(r=>(v-=r.value)<=0)};
-   ring.onpointermove=e=>{const r=list[hit(e)];center.textContent=r?r.name+' '+(r.value/total*100).toFixed(1)+'%':won(total)};ring.onpointerleave=()=>center.textContent=won(total);ring.onclick=()=>details(true)
+   const selectedArc=dxaiNode('div','','dx-donut-arc');selectedArc.setAttribute('aria-hidden','true');ring.append(selectedArc);
+   ring.onpointermove=e=>{const i=hit(e),r=list[i];center.textContent=r?r.name+' '+(r.value/total*100).toFixed(1)+'%':won(total);if(!r){selectedArc.style.background='none';return}const a=list.slice(0,i).reduce((v,p)=>v+p.value,0)/total*100,b=a+r.value/total*100;const tone=colors[i]||'hsl('+i*137.5+' 63% 56%)';selectedArc.style.background='conic-gradient(transparent 0% '+a+'%, '+tone+' '+a+'% '+b+'%, transparent '+b+'% 100%)'};
+   ring.onpointerleave=()=>{center.textContent=won(total);selectedArc.style.background='none'};ring.onclick=()=>details(true)
   }else if(list.length)share.prepend(dxaiNode('small',list.every(r=>!r.value)?'이 기간의 상품별 순매출은 0원이에요.':'환불로 음수가 있어 금액으로 표시해요.'));
   el('sxCompare').innerHTML=level?['일','월','년'].map(t=>{
    const a=basePeriod(t),b=basePeriod(t,-1),cur=sum(between(events,a,basePeriod(t,1)),'revenue'),prev=sum(between(events,b,t==='일'?daily.previousEnd:a),'revenue');
@@ -4136,7 +4288,7 @@ const suite=(()=>{
   }
   function update(){
    const save=el('cartSave');save.disabled=true;el('sxError').textContent='';
-   try{const {picked,total,qty}=selection();el('cartTotal').textContent=picked.length+'종 · '+qty+'개 · '+won(total);save.disabled=!qty}
+   try{const {picked,total,qty}=selection();el('cartTotal').textContent=picked.length+'종 · '+qty+'개 · '+won(total);save.disabled=!qty||save.dataset.savePending==="true"}
    catch(e){el('cartTotal').textContent='입력 확인';el('sxError').textContent=e.message}
   }
   function draw(){
@@ -4152,11 +4304,14 @@ const suite=(()=>{
    });update()
   }
   el('cartFind').oninput=draw;draw();
-  bind('cartSave',()=>{
+  bind('cartSave',async()=>{
+   const button=el('cartSave');if(button.dataset.savePending==="true")return;
    const {picked}=selection();check(picked.length&&dlg.open,'상품 수량을 선택하세요.');
-   const createdAt=Date.now(),date=new Date(createdAt).toLocaleString('ko-KR');
+   const createdAt=Date.now(),date=new Date(createdAt).toLocaleString('ko-KR'),identity=storageMode+":"+String(currentUser?.id||"");
    commit(()=>{for(const {p,q,price} of picked)salesHistory.push({id:createId(),productId:p.id,productName:p.name,quantity:q,salePrice:price,total:q*price,memo:'',costSnapshot:p.cost,createdAt,date})},true);
-   dlg.close();showToast(picked.length+'종 판매 등록 · 저장 상태를 확인해 주세요.')
+   button.dataset.savePending="true";button.disabled=true;
+   try{await confirmOperationFeedback(button,picked.length+'종 판매 등록 완료',identity)}
+   finally{delete button.dataset.savePending;if(button.isConnected&&dlg.open&&identity===storageMode+":"+String(currentUser?.id||""))dlg.close()}
   },'onclick')
  }
  const screens={cart:['판매 등록',cart],variants:['옵션 상품 등록',variants],bulk:['상품 일괄 등록 · 수정',bulk],ops:['목표 · 비용',ops],supply:['거래처 · 발주',supply],strategy:['사업 분석',strategy],price:['가격 시뮬레이션',price],launch:['출시 회차 비교',launch],report:['실적 보고서',report]};
@@ -4173,6 +4328,7 @@ const suite=(()=>{
  el('sxClose').onclick=()=>dlg.close();
  el('sxPlan').onchange=()=>{access();overview();renderProducts();updatePlanUI()};
  el('sxMetric').onchange=el('sxDays').onchange=el('sxOverlay').onchange=overview;
+ if(el('sxChartMode'))el('sxChartMode').onchange=overview;
  new MutationObserver(()=>{if(valid())overview()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  // Draw at the actual CSS size so text and lines remain sharp at every screen width.
  const observedPlots=new Map(),plotSignatures=new WeakMap();
@@ -4182,7 +4338,10 @@ const suite=(()=>{
      observedPlots.get(target)?.();
    }
  }):null;
- function plot(graph,values,label,unit,hint,metric,{partial=false,secondary=null}={}){
+ function plot(graph,values,label,unit,hint,metric,{partial=false,secondary=null,mode='line'}={}){
+   const cumulative=mode==='cumulative',bars=mode==='bar';
+   const accumulate=arr=>{let total=0;return arr.map(v=>total+=v)};
+   if(cumulative){values=accumulate(values);if(secondary)secondary=accumulate(secondary)}
    for(const [canvas] of observedPlots){if(!canvas.isConnected){chartResize.unobserve(canvas);observedPlots.delete(canvas)}}
    const color=chartTone(metric),otherColor=chartTone('profit');
    if(!values.length||values.every(v=>v===0)&&(!secondary||secondary.every(v=>v===0))){plotSignatures.delete(graph);graph.innerHTML='<div class="noSales">모든 구간의 합계가 0이에요.</div>';return}
@@ -4200,30 +4359,21 @@ const suite=(()=>{
    let focus=n-1,w=0,h=0,left=0,right=0,top=15,bottom=0,layoutKey='';
    let lastVibration=-Infinity,cursor=n===1?.5:1,tipWidth=0,tipLayoutWidth=0,canvasLeft=0;
    const x=i=>left+(right-left)*(n===1?.5:i/(n-1)),y=v=>bottom-(bottom-top)*(v-lo)/(hi-lo);
-   // Shape-preserving cubic Hermite curve: exact sample points, no overshoot between them.
+   // Each point is a real bucket. Do not invent intermediate peaks.
    function makeCurve(list){
-    const d=list.slice(1).map((v,i)=>v-list[i]),m=list.map((_,i)=>{
-      if(i===0)return d[0]||0;if(i===n-1)return d[n-2]||0;
-      const a=d[i-1],b=d[i];return a*b>0?2*a*b/(a+b):0;
-    });
-    // The last, incomplete segment remains straight and dashed.
-    function segment(ctx,k){
-      const a=k-1,b=k,dx=(x(b)-x(a))/3;
-      if(partial&&b===n-1)ctx.lineTo(x(b),y(list[b]));
-      else ctx.bezierCurveTo(x(a)+dx,y(list[a]+m[a]/3),x(b)-dx,y(list[b]-m[b]/3),x(b),y(list[b]));
-    }
-    function at(i){
-      const a=Math.floor(i),b=Math.min(n-1,a+1),t=i-a;
-      if(a===b)return list[a];
-      if(partial&&b===n-1)return list[a]+(list[b]-list[a])*t;
-      const t2=t*t,t3=t2*t;
-      const v=(2*t3-3*t2+1)*list[a]+(t3-2*t2+t)*m[a]+(-2*t3+3*t2)*list[b]+(t3-t2)*m[b];
-      return Math.max(Math.min(list[a],list[b]),Math.min(Math.max(list[a],list[b]),v));
-    }
-    return {segment,at};
+    return {segment(ctx,k){ctx.lineTo(x(k),y(list[k]))},at(i){return list[Math.max(0,Math.min(n-1,Math.round(i)))]}};
    }
    const primaryCurve=makeCurve(values),secondaryCurve=secondary?makeCurve(secondary):null;
    function drawSeries(ctx,list,curve,tone,fillArea){
+    if(bars){
+      const gap=n===1?right-left:(right-left)/(n-1),bw=Math.max(1,Math.min(32,gap*.64)/(secondary?2:1));
+      for(let i=0;i<n;i++){
+        const baseline=y(0),yy=y(list[i]),xx=x(i)+(secondary?(fillArea?-bw/2:bw/2):0)-bw/2;
+        ctx.fillStyle=tone;ctx.globalAlpha=partial&&i===n-1?.48:fillArea?.92:.67;
+        ctx.fillRect(xx,Math.min(baseline,yy),bw,Math.max(list[i]===0?0:1,Math.abs(baseline-yy)));
+      }
+      ctx.globalAlpha=1;return;
+    }
     if(fillArea){
       ctx.beginPath();ctx.moveTo(x(0),y(list[0]));for(let k=1;k<n;k++)curve.segment(ctx,k);
       ctx.lineTo(x(n-1),y(0));ctx.lineTo(x(0),y(0));ctx.closePath();
@@ -4254,13 +4404,13 @@ const suite=(()=>{
    const translate=(node,xx,yy)=>{node.style.transform='translate3d('+xx+'px,'+yy+'px,0) translate(-50%,-50%)'};
    tip.style.left='0';tip.style.transition='none';tip.style.willChange='transform';tip.style.zIndex='2';
    function syncCursor(pulse=false){
-     const cursorX=left+(right-left)*cursor;
+     const cursorX=x(focus);
      guide.style.transform='translate3d('+cursorX+'px,'+top+'px,0)';
      const i=focus;
      for(const t of tracks){
        // Only one visible solid marker per series, gliding along the same curve as the chart.
        // The halo follows its marker instead of remaining at the nearest date.
-       const markerX=n===1?x(0):cursorX,cursorY=y(t.curve.at(cursor*(n-1)));
+       const markerX=cursorX,cursorY=y(t.curve.at(focus));
        translate(t.halo,markerX,cursorY);translate(t.cursor,markerX,cursorY);
        if(pulse&&!reduced?.matches&&t.halo.animate){
          t.animation?.cancel();
@@ -4268,7 +4418,7 @@ const suite=(()=>{
        }
      }
      tip.hidden=false;
-     const text=label(i)+(partial&&i===n-1?' (집계 중)':'')+' · '+unit(values[i])+(secondary?' / 이익 '+unit(secondary[i]):'');
+     const text=label(i)+(partial&&i===n-1?' (집계 중)':'')+(cumulative?' · 누적 ':' · ')+unit(values[i])+(secondary?' / 이익 '+unit(secondary[i]):'');
      if(tip.textContent!==text||tipLayoutWidth!==w){tip.textContent=text;tipWidth=tip.offsetWidth||0;tipLayoutWidth=w}
      if(hint.textContent!==text)hint.textContent=text;
      const margin=Math.min(w/2,tipWidth/2+6),tipX=Math.max(margin,Math.min(w-margin,cursorX));
@@ -4276,7 +4426,7 @@ const suite=(()=>{
    }
    function paint(){
      const cssW=c.clientWidth||graph.clientWidth||680,cssH=c.clientHeight||220,dpr=Math.min(3,window.devicePixelRatio||1);
-     w=cssW;h=cssH;left=w<400?46:58;right=Math.max(left+10,w-16);bottom=Math.max(top+10,h-29);
+     w=cssW;h=cssH;left=(w<400?46:58)+(bars?16:0);right=Math.max(left+10,w-(bars?26:16));bottom=Math.max(top+10,h-29);
      const pw=Math.round(w*dpr),ph=Math.round(h*dpr);
      const style=getComputedStyle(document.documentElement),ink=style.getPropertyValue('--dx-muted').trim()||'#9298a4';
      const key=[pw,ph,w,h,dpr,ink].join(':');
@@ -4287,7 +4437,7 @@ const suite=(()=>{
     const formatter=new Intl.NumberFormat('ko-KR',{notation:'compact',maximumFractionDigits:1});
     for(let j=0;j<=Math.round((hi-lo)/tick);j++){
       const v=lo+j*tick,yy=y(v);
-      ctx.fillText(formatter.format(v),left-7,yy+4,left-9);ctx.fillStyle=ink;ctx.globalAlpha=.13;ctx.fillRect(left,yy,right-left,1);ctx.globalAlpha=1;
+      ctx.fillText(formatter.format(v),left-7,yy+4,left-9);ctx.fillStyle=ink;ctx.globalAlpha=v===0?.28:.075;ctx.fillRect(left,yy,right-left,1);ctx.globalAlpha=1;
     }
     const ticks=Math.min(n,w>=680?7:w>=440?5:3),shown=new Set(Array.from({length:ticks},(_,j)=>ticks===1?0:Math.round(j*(n-1)/(ticks-1))));
     ctx.fillStyle=ink;for(const j of shown){
@@ -4328,7 +4478,7 @@ const suite=(()=>{
    c.onkeydown=e=>{if(['ArrowRight','ArrowLeft'].includes(e.key)){e.preventDefault();const i=Math.min(n-1,Math.max(0,focus+(e.key==='ArrowRight'?1:-1)));select(i,n===1?.5:i/(n-1))}};
    paint();
    // A new range/metric or changed order totals gets a short fade, never a loop on idle refresh.
-   const signature=JSON.stringify([metric,partial,values,secondary,values.map((_,i)=>label(i))]);
+   const signature=JSON.stringify([metric,mode,partial,values,secondary,values.map((_,i)=>label(i))]);
    if(plotSignatures.get(graph)!==signature&&!reduced?.matches&&c.animate){
      const a=c.animate([{opacity:.35},{opacity:1}],{duration:240,easing:'cubic-bezier(.2,.7,.25,1)'});
      c.addEventListener('pointerdown',()=>a.cancel(),{once:true});
@@ -4367,10 +4517,15 @@ const suite=(()=>{
   if(!dev)rememberPlanPicker();
   present(dev?'어떤 플랜을 살펴볼까요?':'DAXEN 이용 플랜')
  }
- function calendar(kind,anchor,events,now=new Date()){
+ function calendar(kind,anchor,events,now=new Date(),custom=null){
   const y=anchor.getFullYear(),m=anchor.getMonth(),d=anchor.getDate();
   let steps,labels;
-  if(kind==='day'||kind==='1'){
+  if(kind==='custom'&&custom){
+   const first=new Date(custom.start+'T00:00:00'),last=new Date(custom.end+'T00:00:00');steps=[];
+   for(const d=new Date(first);d<=last&&steps.length<366;d.setDate(d.getDate()+1))steps.push(new Date(d));
+   const end=new Date(steps.at(-1));end.setDate(end.getDate()+1);steps.push(end);
+   labels=steps.slice(0,-1).map(t=>ymd(t).slice(5));
+  }else if(kind==='day'||kind==='1'){
    steps=Array.from({length:25},(_,i)=>new Date(y,m,d,i));
    labels=steps.slice(0,-1).map((_,i)=>i+'시')
   }else if(kind==='month'){
@@ -4401,12 +4556,16 @@ const suite=(()=>{
   if(!valid())return;
   const range=el('sxDays').value,now=new Date(reportScope().now),events=financialEvents().filter(e=>+e.createdAt>0&&+e.createdAt<=+now);
   view.dataset.view=rank?'ranking':'analysis';
-  let anchor=now,kind=range==='1'?'day':range,metric=level?el('sxMetric').value:'revenue';
+  let anchor=now,kind=range==='1'?'day':range,metric=level?el('sxMetric').value:'revenue',mode=el('sxChartMode')?.value||'cumulative';
+  const custom={start:ymd(period('일',-6,+now)),end:ymd(now)};
   const metrics={revenue:'매출',profit:'매출총이익',quantity:'판매량'};
-  const periods=[['day','하루'],['7','7일'],['month','한 달'],['year','1년'],['all','전체']];
-  if(!['1','7'].includes(range))periods.splice(2,0,[range,range==='12'?'최근 12개월':'최근 '+range+'일']);
-  surface.innerHTML='<div class="vTools"><div class="vTabs" id="vPeriods" aria-label="조회 기간">'+periods.map(([k,v])=>'<button data-period="'+k+'">'+v+'</button>').join('')+'</div><div class="sxFlex" id="vDates"><button id="vPrev" aria-label="이전 기간">‹</button><label id="vDate"></label><button id="vNext" aria-label="다음 기간">›</button></div></div><div class="vMetricCards" id="vMetrics" aria-label="그래프 지표">'+Object.entries(metrics).filter(([k])=>level||k==='revenue').map(([k,v])=>'<button data-measure="'+k+'"><small>'+v+'</small></button>').join('')+'</div><div id="vResult"></div>';
-  el('vMetrics').hidden=rank;
+  const periods=[['day','하루'],['7','7일'],['30','30일'],['90','90일'],['month','한 달'],['year','1년'],['all','전체'],['custom','직접 설정']];
+  if(!['1','7','30','90'].includes(range))periods.splice(2,0,[range,range==='12'?'최근 12개월':'최근 '+range+'일']);
+  surface.innerHTML='<div class="vTools"><div class="vTabs" id="vPeriods" aria-label="조회 기간">'+periods.map(([k,v])=>'<button data-period="'+k+'">'+v+'</button>').join('')+'</div><div class="sxFlex" id="vDates"><button id="vPrev" aria-label="이전 기간">‹</button><label id="vDate"></label><button id="vNext" aria-label="다음 기간">›</button></div></div><div class="vMetricCards" id="vMetrics" aria-label="그래프 지표">'+Object.entries(metrics).filter(([k])=>level||k==='revenue').map(([k,v])=>'<button data-measure="'+k+'"><small>'+v+'</small></button>').join('')+'</div><div class="dx-date-range" id="vCustom" hidden><label>시작일 <input type="date" id="vCustomStart"></label><label>종료일 <input type="date" id="vCustomEnd"></label><button id="vCustomApply">조회</button><small id="vCustomError" role="status"></small></div><div class="dx-chart-mode-row" id="vModeRow"><label>그래프 <select id="vChartMode"><option value="cumulative">기간 누적</option><option value="bar">구간별 막대</option><option value="line">구간별 추이</option></select></label></div><div id="vResult"></div>';
+  el('vMetrics').hidden=rank;el('vModeRow').hidden=rank;el('vChartMode').value=mode;el('vChartMode').onchange=()=>{mode=el('vChartMode').value;render()};
+  for(const k of ['Start','End']){const input=el('vCustom'+k);input.min='1900-01-01';input.max=ymd(now);input.value=custom[k.toLowerCase()]}
+  el('vCustomApply').onclick=()=>{const start=el('vCustomStart').value,end=el('vCustomEnd').value;const days=(Date.parse(end)-Date.parse(start))/86400000;
+   if(!start||!end||!Number.isFinite(days)||days<0||days>365||end>ymd(now)||start<'1900-01-01'){el('vCustomError').textContent='유효한 날짜 범위(최대 366일)를 선택하세요.';return}custom.start=start;custom.end=end;el('vCustomError').textContent='';render()};
   const shift=q=>new Date(anchor.getFullYear()+(kind==='year'?q:0),kind==='year'?0:anchor.getMonth()+(kind==='month'?q:0),kind==='day'?anchor.getDate()+q:1);
   el('vPrev').onclick=()=>{anchor=shift(-1);render()};
   el('vNext').onclick=()=>{anchor=shift(1);render()};
@@ -4414,8 +4573,9 @@ const suite=(()=>{
   surface.querySelectorAll('[data-measure]').forEach(b=>b.onclick=()=>{metric=b.dataset.measure;render()});
   function render(){
    surface.querySelectorAll('[data-period],[data-measure]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.period===kind||b.dataset.measure===metric)));
-   const {rows,steps,labels,bins}=calendar(kind,anchor,events,now),out=el('vResult');
-   const fixed=kind==='all'||/^\d+$/.test(kind);
+   const {rows,steps,labels,bins}=calendar(kind,anchor,events,now,custom),out=el('vResult');
+   const fixed=kind==='all'||kind==='custom'||/^\d+$/.test(kind);
+   el('vCustom').hidden=kind!=='custom';
    el('vDates').hidden=fixed;
    if(!fixed){
     el('vPrev').disabled=shift(-1).getFullYear()<1900;
@@ -4459,8 +4619,8 @@ const suite=(()=>{
     const overlay=level>0&&metric==='revenue'&&rows.every(e=>e.profit!=null);
     const secondary=overlay?bins.slice(0,count).map(list=>amount(list,'profit')):null;
     const partial=+steps[values.length]>+now;
-    out.innerHTML+='<section class="vChartCard"><div class="vChartHead"><h3>'+metrics[metric]+' 추이</h3><div class="vChartLegend"><span data-measure="'+metric+'">'+metrics[metric]+'</span>'+(overlay?'<span data-measure="profit">매출총이익</span>':'')+(partial?'<small>점선: 집계 중</small>':'')+'</div></div><div id="vPlot"></div><p id="vHint" aria-live="polite"></p></section><section class="vHistory"><div class="sxFlex"><h3>기간별 판매 실적</h3><small>최신순 · 직전 구간 대비 '+metrics[metric]+' 증감률</small></div>'+table(['구간','순매출','순판매량',...(metric==='profit'?['매출총이익']:[]),'증감률'],lines.reverse())+'<small>— 진행 중이거나 비교할 수 없는 구간</small></section>';
-    if(total!=null&&values.length)plot(el('vPlot'),values,i=>labels[i],fmt,el('vHint'),metric,{partial,secondary});
+    out.innerHTML+='<section class="vChartCard"><div class="vChartHead"><h3>'+metrics[metric]+ (mode==='cumulative'?' 기간 누적':' 추이')+'</h3><div class="vChartLegend"><span data-measure="'+metric+'">'+metrics[metric]+'</span>'+(overlay?'<span data-measure="profit">매출총이익</span>':'')+(partial?'<small>'+(mode==='bar'?'연한 막대':'점선')+': 집계 중</small>':'')+'</div></div><div id="vPlot"></div><p id="vHint" aria-live="polite"></p></section><section class="vHistory"><div class="sxFlex"><h3>기간별 판매 실적</h3><small>최신순 · 직전 구간 대비 '+metrics[metric]+' 증감률</small></div>'+table(['구간','순매출','순판매량',...(metric==='profit'?['매출총이익']:[]),'증감률'],lines.reverse())+'<small>— 진행 중이거나 비교할 수 없는 구간</small></section>';
+    if(total!=null&&values.length)plot(el('vPlot'),values,i=>labels[i],fmt,el('vHint'),metric,{partial,secondary,mode});
     else el('vHint').textContent='원가가 빠진 판매 내역이 있어요.'
 
    }
@@ -4502,3 +4662,4 @@ function shopInit(){
       navigate:showWorkspacePage
     });
 }
+
