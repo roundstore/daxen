@@ -1,0 +1,76 @@
+/* Connection status: separate from the dashboard's brand color. */
+#shop-section #shopHealth:not([hidden]) {
+  display: inline-flex; align-items: center; gap: 7px; margin-top: 6px;
+  font-size: 12px; font-weight: 650; color: var(--dx-muted);
+}
+#shopHealth::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+#shop-section #shopHealth[data-state="ok"] { color: var(--shopGreen); }
+#shop-section #shopHealth[data-state="warning"] { color: var(--shopAmber); }
+#shop-section #shopAuto[aria-pressed="true"] { color: var(--shopGreen); }
+#shop-section #shopAuto[aria-pressed="false"] { color: var(--dx-muted); }
+
+/* Shop overview: connected state is separate from order processing. */
+#shop-section .shopTitle { align-items: flex-end; gap: 16px; }
+#shop-section .shopTitle h2 { margin-bottom: 2px; }
+#shop-section .shopConnection {
+  display: grid; grid-template-columns: minmax(210px, 1.6fr) repeat(3,minmax(110px,1fr));
+  gap: 20px; align-items: center; padding: 22px;
+  background: var(--dx-surface); border: 1px solid var(--dx-line); border-radius: 19px;
+}
+.shopConnectionMain { display: flex; gap: 13px; align-items: flex-start; min-width: 0; }
+.shopConnectionMain h3 { margin: 0; }
+.shopConnectionIcon { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border-radius: 12px; background: color-mix(in srgb,var(--shopGreen) 12%,transparent); color: var(--shopGreen); }
+.shopConnectionStat { min-width: 0; padding-left: 18px; border-left: 1px solid var(--dx-line); display: grid; gap: 5px; }
+.shopConnectionStat strong { font-size: 17px; font-weight: 680; overflow-wrap: anywhere; }
+#shop-section #shopAttention:not([hidden]) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 14px; padding: 16px 20px; border: 1px solid color-mix(in srgb,var(--shopAmber) 26%,var(--dx-line)); border-radius: 14px; background: color-mix(in srgb,var(--shopAmber) 6%,var(--dx-surface)); }
+#shopAttention strong,#shop-section .shopOrderAdvice { color: var(--shopAmber); }
+#shop-section #shopReview { color: var(--shopAmber); }
+#shop-section #shopSearch { width: 100%; min-width: 0; background: var(--dx-bg); font-weight: 400; }
+#shop-section #shopOrderCount { margin-top: 3px; }
+@media(max-width:1100px) {
+  #shop-section .shopConnection { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 16px 10px; }
+  .shopConnectionMain { grid-column: 1/-1; padding-bottom: 15px; border-bottom: 1px solid var(--dx-line); }
+  .shopConnectionStat { padding-left: 12px; }
+  .shopConnectionStat:nth-child(2) { border-left: 0; padding-left: 0; }
+}
+@media(max-width:600px) {
+  #shop-section .shopConnection { padding: 16px; grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .shopConnectionStat:last-child { grid-column: 1/-1; padding: 10px 0 0; border: 0; border-top: 1px solid var(--dx-line); }
+  #shop-section #shopOrders .shopLine { grid-template-columns: minmax(0,1fr) auto; gap: 8px; }
+  #shopOrders .shopLine div:last-child { grid-column: 1/-1; display: flex; gap: 12px; justify-content: space-between; text-align: left; }
+}
+
+/* Shared calendar navigation for dashboard and briefing */
+.history-datebar{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:16px 0;padding:12px 16px;background:var(--dx-surface);border:1px solid var(--dx-line);border-radius:13px}
+.history-datecopy{display:flex;flex-direction:column;gap:4px;min-width:0}
+.history-datecopy strong{font-size:13px;font-weight:650}
+.history-datecopy small{color:var(--dx-muted);font-size:12px}
+.history-dateactions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+#main-app .history-dateactions button,#main-app .history-dateactions input{height:37px;border:1px solid var(--dx-line);background:transparent;color:var(--dx-ink,#e3e8f2);border-radius:8px;padding:0 11px;font-size:13px;margin:0;min-width:34px;box-shadow:none}
+#main-app .history-dateactions input{width:150px;color-scheme:dark;font-variant-numeric:tabular-nums}
+html[data-theme="light"] #main-app .history-dateactions input{color-scheme:light;color:#182235}
+#main-app .history-dateactions button:disabled{opacity:.38;cursor:default}
+#main-app .history-dateactions button:not(:disabled):hover{background:var(--dx-line)}
+#main-app .history-dateactions button:focus-visible,#main-app .history-dateactions input:focus-visible{outline:2px solid #729efa;outline-offset:2px}
+#ai-section:has(#ai-brief-insight-panel[hidden]) .dxai-overview-grid{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.history-datebar{align-items:flex-start;flex-direction:column;padding:12px;gap:10px}.history-dateactions{width:100%;flex-wrap:nowrap}.history-dateactions input{flex:1;min-width:0;width:auto!important}}
+#ai-section #vKpi:has(>article:nth-child(3):last-child){grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:600px){#ai-section #vKpi:has(>article:nth-child(3):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* Preserve the D symbol; tune optical size and spacing on app surfaces. */
+#main-app .sidebar .logo{gap:10px;font-size:22px;letter-spacing:.025em;font-weight:800;line-height:1;align-items:center;text-align:left}
+#main-app .sidebar .logo-icon{width:34px;height:34px;background:transparent!important;box-shadow:none;border-radius:0}
+#main-app .sidebar .logo-icon svg{width:100%;height:100%;display:block}
+#main-app .profile-icon svg{width:74%;height:74%}
+#main-app .welcome-icon svg{width:77%;height:77%}
+#main-app .linked-catalog{margin:0 0 18px;padding:17px 18px;border:1px solid var(--dx-line);border-radius:14px;background:var(--dx-surface);min-width:0}
+#main-app .linked-catalog-head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+#main-app .linked-catalog h3{font-size:16px;margin:0 0 4px}
+#main-app .linked-catalog p{font-size:12px;color:var(--dx-muted);margin:4px 0;line-height:1.5}
+#main-app .linked-catalog-scroll{overflow-x:auto}
+#main-app #linkedCatalog table{width:100%;display:table;border-collapse:collapse;min-width:0;table-layout:auto}
+#main-app #linkedCatalog thead{display:table-header-group}
+#main-app #linkedCatalog tbody{display:table-row-group}
+#main-app #linkedCatalog tr{display:table-row;grid-template-columns:none}
+#main-app #linkedCatalog :is(td,th){display:table-cell;padding:10px 8px;border-bottom:1px solid var(--dx-line);text-align:left;white-space:normal;min-width:0}
+#main-app #linkedCatalog :is(td,th):not(:first-child){text-align:right}

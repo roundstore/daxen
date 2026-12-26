@@ -1,0 +1,579 @@
+/* Restore the real account screens hidden by the earlier test-only stylesheet. */
+#auth-screen.auth-preview-shell:not(.hidden){display:flex!important;flex-direction:column;justify-content:center;align-items:center;position:relative;gap:0;min-height:100svh;padding:18px 20px 24px;background:#0d121d;color:#f4f6fa;overflow:hidden}
+#auth-screen.auth-preview-shell.hidden{display:none!important}
+#auth-screen .auth-card.dxEntryCard{display:flex;flex-direction:column;width:min(100%,420px);max-width:420px;background:transparent!important;border:0!important;border-radius:0;box-shadow:none!important;padding:0;margin:0;overflow:visible;color:#f4f6fa}
+#auth-screen .auth-art{max-height:clamp(145px,27vh,280px)}
+#auth-screen .auth-brand{margin:0;gap:9px;font-size:24px;letter-spacing:.035em;color:#f4f6fa}
+#auth-screen .auth-brand svg{width:36px;height:36px}
+#auth-screen .login-side{background:none;border:0;padding:0 8px;margin:0;width:100%}
+#auth-screen #auth-title{color:#f4f6fa;font-size:27px;margin:0 0 8px;text-align:center}
+#auth-screen .auth-description{color:#aab5c7;margin:0 0 12px}
+#auth-screen .auth-tabs{border:0;background:#101621;border-radius:12px;padding:4px;margin:0 0 13px}
+#auth-screen .auth-tab{border:0;border-radius:9px;color:#aab5c7;background:transparent}
+#auth-screen .auth-tab.active{color:#f4f6fa;border:0;background:#2a3547}
+#auth-screen .auth-form{gap:6px}
+#auth-screen .auth-form label{color:#cdd6e4;margin-top:4px}
+#auth-screen .auth-form input{height:43px;color:#e1e7ef;background:#111824;border-color:#364253}
+#auth-screen #reveal{color:#b3c4e1;background:transparent}
+#auth-screen .auth-primary{background:#4878db;color:#fff;min-height:46px;margin-top:12px}
+#auth-screen .auth-guest{background:transparent;color:#d0d9e7;border:1px solid #39485d;min-height:40px}
+#auth-screen .auth-message{color:#f5b779}
+#auth-screen .auth-message.success{color:#9fe3c7}
+#auth-screen .forgot-password,#auth-screen .auth-divider{color:#adbed8}
+#auth-screen .auth-footnote{color:#a0aec3}
+#main-app #convert-account-button[style*="inline-flex"]{display:inline-flex!important}
+#settings-modal .danger-zone:not([hidden]),#settings-modal .settings-section:has(#change-password-form):not([hidden]){display:block!important}
+#settings-modal #export-excel:not([hidden]){display:inline-flex!important}
+#shopMsg:not(:empty){padding:12px 14px;border-radius:10px;background:var(--dx-surface);color:var(--dx-muted);font-size:13px}
+@media(max-width:480px){#auth-screen.auth-preview-shell:not(.hidden){padding:12px 16px 20px}#auth-screen .auth-art{max-height:155px}#auth-screen .login-side{padding:0}#auth-screen .auth-brand svg{width:32px;height:32px}}
+@media(max-height:760px) and (min-width:481px){#auth-screen .auth-art{max-height:175px}}
+
+#test-env-badge:not([hidden]){display:inline-flex;border:1px solid #ba984c;border-radius:7px;color:#eed19a;background:#3c3020;padding:5px 8px;font-size:11px;white-space:nowrap}
+#auth-screen #forgot-password[hidden],#settings-modal .settings-section[hidden],#auth-screen .auth-message:empty{display:none!important}
+
+/* Local account preview: make the no-save state explicit, while inspection remains available. */
+.dx-readonly #catalog-add,.dx-readonly #product-entry,.dx-readonly .grid-save,.dx-readonly .grid-delete,.dx-readonly .history-edit-button,.dx-readonly .history-delete-button,.dx-readonly .sales-edit-button,.dx-readonly .sales-delete-button,.dx-readonly .return-action,.dx-readonly .return-undo,.dx-readonly [data-operation],.dx-readonly #stock-entry,.dx-readonly #detail-sale-entry,.dx-readonly [data-tool=bulk],.dx-readonly [data-tool=variants],.dx-readonly [data-tool=cart],.dx-readonly [data-tool=supply],.dx-readonly [data-tool=ops]{display:none!important}
+
+/* Consistent dashboard type and brand mark. */
+#main-app #dashboard-section .welcome h2{font-family:inherit;font-weight:750;letter-spacing:-.045em;line-height:1.28}
+#main-app #dashboard-section .welcome p{font-family:inherit;letter-spacing:-.02em}
+#main-app .sidebar .profile{gap:10px;margin-top:0;align-items:center}
+#main-app .sidebar .profile-icon{background:transparent!important;box-shadow:none;border:0;border-radius:0;width:38px;height:38px}
+#main-app .sidebar .profile-icon svg{width:80%;height:80%}
+#main-app .sidebar .profile strong{letter-spacing:.05em}
+#main-app .sidebar .profile small{letter-spacing:.025em}
+#main-app .settings-icon{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;min-height:40px;min-width:40px;padding:0;border-radius:9px;flex-shrink:0}
+#main-app .settings-icon svg{width:23px;height:23px;display:block;flex-shrink:0}
+#main-app .topbar-right #open-settings{width:40px;padding:0;color:var(--dx-muted)}
+#main-app .topbar-right #open-settings:hover{color:var(--dx-blue)}
+#main-app .settings-icon:focus-visible{outline:2px solid var(--dx-blue);outline-offset:2px}
+
+
+/* One unobtrusive plan switcher in the sidebar footer. */
+#main-app .sidebar #sidebar-plans{display:flex;align-items:center;gap:10px;width:100%;min-height:62px;padding:10px;border:1px solid transparent;border-top-color:rgba(160,182,222,.15);border-radius:9px;background:transparent;color:#c0cee3;text-align:left;cursor:pointer;transition:background .18s,border-color .18s}
+#main-app .sidebar #sidebar-plans:hover{background:rgba(129,167,229,.09);border-color:rgba(160,182,222,.24)}
+#main-app .sidebar #sidebar-plans:focus-visible{outline:2px solid var(--dx-blue);outline-offset:2px}
+#main-app .sidebar #sidebar-plans .profile-icon{width:34px;height:34px}
+#main-app .sidebar #sidebar-plans .profile-copy{flex:1;min-width:0}
+#main-app .sidebar #sidebar-plans strong{font-size:12px;line-height:1.4}
+#main-app .sidebar #sidebar-plans small{font-size:10px;line-height:1.4;margin-top:3px;letter-spacing:0;overflow-wrap:anywhere}
+#main-app .sidebar #sidebar-plans .profile-arrow{width:16px;height:16px;flex:none;opacity:.65}
+@media(min-width:751px){
+#main-app.compact .sidebar #sidebar-plans.profile{display:flex;justify-content:center;padding:6px;min-height:48px}
+#main-app.compact .sidebar #sidebar-plans .profile-copy,#main-app.compact .sidebar #sidebar-plans .profile-arrow{display:none}
+}
+@media(max-width:750px){
+  #main-app .sidebar{flex-direction:row;align-items:center;gap:4px}
+  #main-app .sidebar .menu{flex:1;min-width:0}
+  #main-app .sidebar .sidebar-bottom{display:flex;flex:0 0 42px;margin:0;min-width:0}
+  #main-app .sidebar #sidebar-plans.profile{display:flex;justify-content:center;min-height:48px;padding:4px;border:0}
+  #main-app .sidebar #sidebar-plans .profile-icon{width:30px;height:30px}
+  #main-app .sidebar #sidebar-plans .profile-copy,#main-app .sidebar #sidebar-plans .profile-arrow{display:none}
+}
+
+/* Product and sales lists: readable, restrained table hierarchy. */
+#main-app :is(#product-section,.salePageRecords) .panel-header h3{font-family:inherit;font-size:21px;font-weight:750;letter-spacing:-.035em;color:var(--dx-ink)}
+#main-app #product-section .panel-header{margin-bottom:16px}
+#main-app #product-section .product-filter-bar{gap:12px;margin-bottom:16px}
+#main-app #product-section .product-filter-bar input{min-height:43px;flex:1 1 230px;max-width:430px}
+#main-app #product-section .product-tabs button{min-height:40px;font-size:14px;font-weight:650}
+#main-app #product-section .product-tabs button[aria-pressed=true]{background:var(--dx-blue-soft);color:var(--dx-blue);border-color:var(--dx-blue)}
+#main-app #product-filter-count{font-size:13px;color:var(--dx-muted)}
+#main-app #product-section table th small{display:block;font-size:11px;margin-top:2px;font-weight:500}
+#main-app #product-section .catalog-name{font-size:16px;font-weight:720;letter-spacing:-.025em}
+#main-app #product-section .catalog-money,#main-app #product-section .grid-profit{font-size:16px;font-weight:650;letter-spacing:-.02em}
+#main-app #product-section .grid-profit{color:var(--dx-ink);font-weight:750}
+#main-app #product-section .catalog-stock-count{font-size:17px;font-weight:750}
+#main-app #product-section .catalog-stock-badge{font-size:12px;padding:3px 8px;border-radius:6px}
+#main-app #product-section .catalog-detail{background:var(--dx-blue-soft);color:var(--dx-blue);border-color:color-mix(in srgb,var(--dx-blue) 25%,var(--dx-line));font-size:13px;font-weight:650;min-height:36px}
+#main-app #product-section .catalog-edit,#main-app #product-section .productMore summary{min-height:36px}
+#main-app #sales-section .salePageHead{align-items:center;margin-bottom:16px;gap:16px}
+#main-app #sales-section .salePageFilters{display:flex;align-items:center;flex-wrap:wrap;gap:9px;width:auto;max-width:100%}
+#main-app #sales-section .salePageFilters input{flex:1 1 210px;width:240px;min-width:160px;min-height:42px;margin:0}
+#main-app #sales-section .salePageFilters select{width:auto;flex:0 0 auto;max-width:100%;min-height:42px;margin:0}
+#main-app #sales-result-count{display:inline-block;vertical-align:middle;margin-left:6px;font-size:13px;font-weight:600;color:var(--dx-muted);letter-spacing:0}
+#main-app .salePageStats strong{font-size:clamp(24px,2.1vw,31px);font-weight:750;letter-spacing:-.035em}
+#main-app .salePageStats span{font-size:14px;color:var(--dx-ink);font-weight:650}
+#main-app .salePageStats small{font-size:13px}
+#main-app #sales-history .sale-date{display:block;font-size:15px;font-weight:650;color:var(--dx-ink);font-variant-numeric:tabular-nums;white-space:normal}
+#main-app #sales-history .sale-time{display:block;margin-top:4px;color:var(--dx-muted);font-size:12px;font-variant-numeric:tabular-nums}
+#main-app #sales-history .sale-name{font-size:16px;color:var(--dx-ink);font-weight:650;letter-spacing:-.02em}
+#main-app #sales-history .cost17{font-size:12px;color:var(--dx-muted);margin:6px 0 0;line-height:1.5}
+#main-app #sales-history :is(.dxAuto,.dxManual){font-size:11px;padding:3px 7px;vertical-align:middle;margin-right:8px}
+#main-app #sales-history td:nth-child(5){font-weight:750;font-size:16px;color:var(--dx-ink)}
+#main-app #sales-history :is(td:nth-child(3),td:nth-child(4),td:nth-child(5)){font-variant-numeric:tabular-nums}
+#main-app .sales-record-scroll:focus-visible{outline:2px solid var(--dx-blue);outline-offset:3px}
+body.dx-readonly #main-app #product-section :is(.catalog-toolbar,.catalog-edit,.productMore),body.dx-readonly #main-app #sales-section :is(.salePageIntro,.sales-record-help){display:none!important}
+@media(min-width:751px){
+#main-app #product-section .table-wrap table{min-width:810px}
+#main-app #product-section table th:first-child{width:27%}
+#main-app #product-section table th:nth-child(5){width:17%}
+#main-app #product-section table th:last-child{width:20%}
+#main-app :is(#product-section,.salePageRecords) .table-wrap th{font-size:13px!important;font-weight:650;color:var(--dx-ink)!important;padding:15px 16px;line-height:1.45;vertical-align:middle;text-align:left}
+#main-app :is(#product-section,.salePageRecords) .table-wrap td{padding:15px 16px;font-size:15px;vertical-align:middle;text-align:left;line-height:1.55}
+#main-app #product-section .grid-product-row td{padding:15px 16px}
+#main-app #product-section .catalog-stock-count{display:inline-block;margin-right:7px;vertical-align:middle}
+#main-app #product-section .catalog-stock-badge{margin-top:0;vertical-align:middle}
+#main-app .salePageRecords .table-wrap table{width:100%;min-width:820px;table-layout:fixed}
+#main-app .salePageRecords .table-wrap th:nth-child(1){width:17%}
+#main-app .salePageRecords .table-wrap th:nth-child(2){width:29%}
+#main-app .salePageRecords .table-wrap th:nth-child(3){width:10%}
+#main-app .salePageRecords .table-wrap th:nth-child(4){width:13%}
+#main-app .salePageRecords .table-wrap th:nth-child(5){width:16%}
+#main-app .salePageRecords .table-wrap th:nth-child(6){width:15%}
+#main-app #product-section .table-wrap :is(th,td):is(:nth-child(2),:nth-child(3),:nth-child(5)),#main-app .salePageRecords .table-wrap :is(th,td):is(:nth-child(3),:nth-child(4),:nth-child(5)){text-align:right}
+#main-app #product-section .grid-product-row:nth-child(even):not(.isEditing) td,#main-app #sales-history tr:nth-child(even) td{background:color-mix(in srgb,var(--dx-bg) 28%,var(--dx-surface))}
+#main-app #product-section .grid-product-row:hover:not(.isEditing) td,#main-app #sales-history tr:hover td{background:color-mix(in srgb,var(--dx-blue-soft) 42%,var(--dx-surface))}
+#main-app .salePageRecords .sales-record-scroll{max-height:clamp(330px,60vh,660px);overflow:auto;scrollbar-width:thin}
+#main-app .salePageRecords .sales-record-scroll th{position:sticky;top:0;z-index:2;box-shadow:0 1px 0 var(--dx-line)}
+}
+@media(max-width:750px){
+#main-app #sales-section .salePageFilters{width:100%}
+#main-app #sales-section .salePageFilters input{width:100%;flex:1 1 150px;min-width:0}
+#main-app #sales-history .sale-date,#main-app #sales-history .sale-time{display:inline-block;margin:0 8px 0 0}
+#main-app #product-section .catalog-stock-count{display:inline-block;margin-right:7px}
+}
+
+/* Sales period filter: native disclosure semantics, app-styled options. */
+#main-app #sales-section .salePageFilters input[type=hidden]{display:none!important}
+#main-app #sales-section .sale-period-picker{position:relative;flex:0 0 auto;min-width:154px;z-index:5}
+#main-app #sales-section .sale-period-picker summary{display:flex;align-items:center;gap:9px;min-height:44px;padding:10px 12px;box-sizing:border-box;border-radius:9px;background:var(--dx-bg);border:1px solid var(--dx-line);color:var(--dx-ink);font-size:14px;font-weight:650;cursor:pointer;list-style:none;white-space:nowrap}
+#main-app .sale-period-picker summary::-webkit-details-marker{display:none}
+#main-app .sale-period-picker summary svg{height:18px;width:18px;flex:none;color:var(--dx-muted)}
+#main-app .sale-period-picker summary .period-chevron{margin-left:auto;width:16px;height:16px;transition:transform .16s}
+#main-app .sale-period-picker[open] summary .period-chevron{transform:rotate(180deg)}
+#main-app #sales-section .sale-period-picker[open] summary{border-color:var(--dx-blue)}
+#main-app .sale-period-picker .sale-period-options{position:absolute;right:0;top:calc(100% + 7px);min-width:100%;width:186px;padding:6px;border:1px solid var(--dx-line);border-radius:12px;background:var(--dx-surface);box-shadow:0 12px 30px rgba(0,0,0,.23)}
+#main-app .sale-period-options button{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;min-height:40px;padding:10px 12px;margin:0;border:0;border-radius:7px;background:transparent;color:var(--dx-ink);font:inherit;font-size:14px;text-align:left;cursor:pointer;white-space:nowrap}
+#main-app .sale-period-options button:hover{background:color-mix(in srgb,var(--dx-blue-soft) 58%,var(--dx-surface))}
+#main-app .sale-period-options button[aria-pressed=true]{color:var(--dx-blue);background:var(--dx-blue-soft);font-weight:700}
+#main-app .sale-period-options button[aria-pressed=true]::after{content:"✓";font-size:15px}
+#main-app .sale-period-picker :is(summary,button):focus-visible{outline:2px solid var(--dx-blue);outline-offset:2px}
+#main-app #sales-history .sale-empty-row td{padding:44px 16px!important;text-align:center!important;line-height:1.6;color:var(--dx-muted)}
+#main-app #sales-history .sale-empty-row td::before{display:none}
+#main-app #sales-history .sale-empty-row strong,#main-app #sales-history .sale-empty-row small{display:block}
+#main-app #sales-history .sale-empty-row strong{font-size:16px;color:var(--dx-ink)}
+#main-app #sales-history .sale-empty-row small{font-size:13px;margin-top:5px;font-weight:400}
+@media(max-width:750px){#main-app #sales-section .sale-period-picker{min-width:135px}}
+
+/* Date navigation and distinct, semantic sales metrics. */
+#main-app .salePageStats article:nth-child(1){--sale-tone:var(--market-revenue)}
+#main-app .salePageStats article:nth-child(2){--sale-tone:var(--shopLilac)}
+#main-app .salePageStats article:nth-child(3){--sale-tone:var(--shopAmber)}
+#main-app .salePageStats article:nth-child(n){border-color:color-mix(in srgb,var(--sale-tone) 42%,var(--dx-line));border-top:2px solid var(--sale-tone);background:linear-gradient(130deg,color-mix(in srgb,var(--sale-tone) 10%,var(--dx-surface)),var(--dx-surface) 75%)}
+#main-app .salePageStats article strong{color:var(--sale-tone)}
+#main-app .salePageStats article span{color:var(--dx-ink)}
+#main-app #sales-history td:nth-child(3){color:var(--shopLilac);font-weight:650}
+#main-app #sales-history td:nth-child(5){color:var(--market-revenue)}
+#main-app #product-section .grid-profit{color:var(--dx-blue)}
+#main-app #product-section .catalog-stock-badge[data-state=ok]{background:color-mix(in srgb,var(--shopGreen) 15%,var(--dx-surface));color:var(--shopGreen)}
+#main-app #sales-section .sale-day-nav{display:flex;align-items:center;gap:2px;border:1px solid var(--dx-line);border-radius:9px;background:var(--dx-bg);padding:3px;flex:none}
+#main-app #sales-section .sale-day-nav button{display:grid;place-items:center;min-width:34px;min-height:36px;padding:5px;border:0;border-radius:6px;background:transparent;color:var(--dx-ink);font:inherit;cursor:pointer;margin:0}
+#main-app #sales-section .sale-day-nav button:hover:not(:disabled){color:var(--dx-blue);background:var(--dx-blue-soft)}
+#main-app #sales-section .sale-day-nav button:disabled{opacity:.35;cursor:default}
+#main-app .sale-day-nav button svg{width:19px;height:19px}
+#main-app #sales-section #sale-day-today{padding-inline:9px;color:var(--dx-ink);font-size:13px;font-weight:650;font-variant-numeric:tabular-nums}
+#main-app .sale-day-nav button:focus-visible{outline:2px solid var(--dx-blue);outline-offset:2px}
+@media(max-width:750px){#main-app #sales-section .salePageFilters{gap:8px}#main-app #sales-section .salePageFilters input[type=search]{flex-basis:100%}#main-app #sales-section .sale-day-nav{flex:1}#main-app #sales-section #sale-day-today{flex:1}}
+
+/* Catalog overview: compact color-coded metrics and balanced table columns. */
+#main-app #product-section .catalog-overview{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 28px}
+#main-app #product-section .catalog-overview-card{--catalog-accent:var(--dx-blue);display:grid;align-content:start;gap:8px;min-width:0;padding:17px 18px;border:1px solid color-mix(in srgb,var(--catalog-accent) 35%,var(--dx-line));border-top:2px solid var(--catalog-accent);border-radius:13px;background:linear-gradient(135deg,color-mix(in srgb,var(--catalog-accent) 11%,var(--dx-surface)),var(--dx-surface) 80%)}
+#main-app .catalog-overview-card[data-tone=violet]{--catalog-accent:var(--shopLilac)!important}
+#main-app .catalog-overview-card[data-tone=amber]{--catalog-accent:var(--shopAmber)!important}
+#main-app .catalog-overview-card[data-tone=teal]{--catalog-accent:var(--shopGreen)!important}
+#main-app .catalog-overview-card>span{color:var(--dx-ink);font-size:14px;font-weight:650;letter-spacing:-.025em}
+#main-app .catalog-overview-card>strong{color:var(--catalog-accent);font-size:clamp(21px,2vw,29px);line-height:1.25;letter-spacing:-.035em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#main-app .catalog-overview-card>small{color:var(--dx-muted);font-size:12px;font-weight:400}
+#main-app #product-section .grid-profit[data-tone=gain]{color:var(--shopGreen)}
+#main-app #product-section :is(.grid-profit,#catalog-profit-total)[data-tone=loss]{color:#b52c48}
+[data-theme=dark] #main-app #product-section :is(.grid-profit,#catalog-profit-total)[data-tone=loss]{color:#ff94a7}
+#main-app #product-section .grid-product-row td:nth-child(3) .catalog-money{color:var(--dx-muted);font-weight:550}
+#main-app #product-section .catalog-stock-badge[data-state=ok]{color:var(--shopGreen)}
+#main-app #product-section .catalog-stock-badge[data-state=low]{color:var(--shopAmber)}
+#main-app #product-section .product-filter-bar{padding:12px;background:color-mix(in srgb,var(--dx-bg) 60%,var(--dx-surface));border:1px solid var(--dx-line);border-radius:12px}
+#main-app #product-section #product-filter-count{margin-left:auto;font-weight:650;white-space:nowrap}
+#main-app #product-section .catalog-detail{padding-inline:12px}
+@media(min-width:751px){
+#main-app #product-section .table-wrap table{min-width:810px}
+#main-app #product-section:not(.direct-mode) .table-wrap th:first-child{width:29%}
+#main-app #product-section:not(.direct-mode) .table-wrap th:nth-child(2){width:13%}
+#main-app #product-section:not(.direct-mode) .table-wrap th:nth-child(3){width:12%}
+#main-app #product-section:not(.direct-mode) .table-wrap th:nth-child(4){width:13%}
+#main-app #product-section:not(.direct-mode) .table-wrap th:nth-child(5){width:15%}
+#main-app #product-section:not(.direct-mode) .table-wrap th:nth-child(6){width:18%}
+body.dx-readonly #main-app #product-section .table-wrap th:first-child{width:31%}
+body.dx-readonly #main-app #product-section .table-wrap th:nth-child(6){width:12%;text-align:right}
+body.dx-readonly #main-app #product-section .table-wrap td.catalog-actions{text-align:right}
+}
+@media(max-width:1100px){#main-app #product-section .catalog-overview{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:750px){#main-app #product-section .catalog-overview{margin-bottom:19px}#main-app #product-section .catalog-overview-card{padding:13px;gap:6px}#main-app #product-section .catalog-overview-card>strong{font-size:21px}#main-app #product-section #product-filter-count{margin-left:0}#main-app #product-section .product-filter-bar{padding:9px}}
+
+/* Catalog actions: distinguish navigation from archival status. */
+#main-app #product-section .catalog-detail{background:#3169c8;border-color:#3169c8;color:#fff;font-weight:650;min-height:36px;box-shadow:none}
+#main-app #product-section .catalog-detail:hover{background:#2559ae;border-color:#2559ae;color:#fff}
+#main-app #product-section .catalog-detail:active{background:#20498e;border-color:#20498e}
+#main-app #product-section .catalog-detail:focus-visible{outline:2px solid var(--dx-blue);outline-offset:2px}
+#main-app #product-section .product-tabs button[data-filter="archived"]{color:#fff;background:#dc2626;border:1px solid #dc2626;font-weight:650}
+#main-app #product-section .product-tabs button[data-filter="archived"]:hover{color:#fff;background:#b91c1c;border-color:#b91c1c}
+#main-app #product-section .product-tabs button[data-filter="archived"][aria-pressed="true"]{color:#fff;background:#b91c1c;border-color:#fca5a5;box-shadow:inset 0 0 0 1px #fca5a5}
+#main-app #product-section .product-tabs button[data-filter="archived"]:focus-visible{outline:2px solid #dc2626;outline-offset:2px}
+
+/* DAXEN AI: a restrained silver brand accent, independent of financial chart colors. */
+#main-app #ai-section{--ai-silver:#53657b;--ai-silver-line:#a8b5c5;--ai-silver-tint:#edf1f5}
+[data-theme="dark"] #main-app #ai-section{--ai-silver:#e2e8f0;--ai-silver-line:#78879a;--ai-silver-tint:#283546}
+#main-app #ai-section .dxai-hero{border-color:color-mix(in srgb,var(--ai-silver-line) 55%,var(--dx-line));background:linear-gradient(115deg,color-mix(in srgb,var(--ai-silver-tint) 72%,var(--dx-surface)),var(--dx-surface) 78%)}
+#main-app #ai-section .dxai-brand{color:var(--ai-silver)}
+#main-app #ai-section :is(.dxai-spark,.dxai-blue){color:var(--ai-silver);text-shadow:none}
+#main-app #ai-section .dxai-spark{background:color-mix(in srgb,var(--ai-silver) 12%,var(--dx-surface));border-color:var(--ai-silver-line)}
+#main-app #ai-section .dxai-preview{color:var(--ai-silver);border-color:color-mix(in srgb,var(--ai-silver-line) 48%,var(--dx-line));background:color-mix(in srgb,var(--ai-silver-tint) 65%,var(--dx-surface))}
+#main-app #ai-section .dxai-tabs button[aria-pressed="true"]{color:var(--ai-silver);border-color:var(--ai-silver-line);background:var(--ai-silver-tint);box-shadow:inset 0 -2px 0 var(--ai-silver-line)}
+#main-app #ai-section .dxai-tabs button[aria-pressed="true"] span{color:var(--ai-silver)}
+#main-app #ai-section .dxai-tabs button:focus-visible{outline:2px solid var(--ai-silver-line);outline-offset:2px}
+
+/* Unified overview cards – deep color gradients, silver quantity accents.
+   Dark theme only; retain light-theme contrast and stock/financial state indicators. */
+[data-theme=dark] #main-app :is(#dashboard-section .stat-card,#product-section .catalog-overview-card,#sales-section .salePageStats article){
+  --metric-start:#214c94;--metric-end:#102449;--metric-edge:#629af0;
+  background:linear-gradient(135deg,var(--metric-start),var(--metric-end) 95%)!important;
+  border:1px solid var(--metric-edge)!important;
+  border-top:2px solid var(--metric-edge)!important;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.06)!important;
+  color:#f5f8ff;
+}
+/* Blue: product count and monthly sales. Silver: quantities and neutral state. */
+[data-theme=dark] #main-app :is(#product-section .catalog-overview-card[data-tone="violet"],#sales-section .salePageStats article:nth-child(2),#dashboard-section .stat-card:nth-child(5),#dashboard-section .stat-card:nth-child(4)[data-stock-state=empty]){
+  --metric-start:#42576c;--metric-end:#202d3d;--metric-edge:#9eb4cb;
+}
+/* Amber: stock attention, gross profit, refunds. */
+[data-theme=dark] #main-app :is(#product-section .catalog-overview-card[data-tone=amber],#sales-section .salePageStats article:nth-child(3),#dashboard-section .stat-card:nth-child(3),#dashboard-section .stat-card:nth-child(4)[data-stock-state=low]){
+  --metric-start:#654818;--metric-end:#30240f;--metric-edge:#e9b452;
+}
+/* Teal: revenue, inventory profit and healthy stock. */
+[data-theme=dark] #main-app :is(#product-section .catalog-overview-card[data-tone=teal],#sales-section .salePageStats article:nth-child(1),#dashboard-section .stat-card:nth-child(1),#dashboard-section .stat-card:nth-child(4)){
+  --metric-start:#17645e;--metric-end:#103333;--metric-edge:#49bfae;
+}
+[data-theme=dark] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=low]{
+  --metric-start:#654818;--metric-end:#30240f;--metric-edge:#e9b452;
+}
+[data-theme=dark] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=empty]{
+  --metric-start:#42576c;--metric-end:#202d3d;--metric-edge:#9eb4cb;
+}
+[data-theme=dark] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=out]{
+  --metric-start:#703441;--metric-end:#391f2b;--metric-edge:#f58b9a;
+}
+[data-theme=dark] #main-app :is(#dashboard-section .stat-card .stat-top,#product-section .catalog-overview-card>span,#sales-section .salePageStats article>span){
+  color:#f5f8ff;
+}
+[data-theme=dark] #main-app :is(#dashboard-section .stat-card h2,#product-section .catalog-overview-card>strong,#sales-section .salePageStats article>strong){
+  color:#fff;
+}
+[data-theme=dark] #main-app :is(#dashboard-section .stat-card small,#dashboard-section .stat-card .statDiff,#product-section .catalog-overview-card>small,#sales-section .salePageStats article>small){
+  color:#dce6f3;
+}
+[data-theme=dark] #main-app #dashboard-section .stat-card .stat-icon{
+  color:#f5f8ff;background:rgba(255,255,255,.12);
+}
+[data-theme=dark] #main-app #dashboard-section .stat-card #open-product-list{
+  color:#f5f8ff;border-color:rgba(255,255,255,.33);background:rgba(10,20,35,.28);
+}
+[data-theme=dark] #main-app #product-section #catalog-profit-total[data-tone=loss]{color:#ffd3da}
+
+/* Light theme counterpart to the deep overview gradients.
+   Keep the navy brand shell, but give the metric cards clearly distinct pastel surfaces. */
+[data-theme=light] #main-app :is(#dashboard-section .stat-card,#product-section .catalog-overview-card,#sales-section .salePageStats article){
+  --metric-start:#dbeafe;--metric-end:#eff6ff;--metric-edge:#7aa5e8;--metric-ink:#1e4290;
+  background:linear-gradient(135deg,var(--metric-start),var(--metric-end) 95%)!important;
+  border:1px solid var(--metric-edge)!important;
+  border-top:2px solid var(--metric-edge)!important;
+  box-shadow:0 2px 7px rgba(15,23,42,.045)!important;
+  color:#172337;
+}
+[data-theme=light] #main-app :is(#product-section .catalog-overview-card[data-tone=violet],#sales-section .salePageStats article:nth-child(2),#dashboard-section .stat-card:nth-child(5)){
+  --metric-start:#dce4ed;--metric-end:#f3f6fa;--metric-edge:#94a6bb;--metric-ink:#394c64;
+}
+[data-theme=light] #main-app :is(#product-section .catalog-overview-card[data-tone=amber],#sales-section .salePageStats article:nth-child(3),#dashboard-section .stat-card:nth-child(3)){
+  --metric-start:#fce8ba;--metric-end:#fff7e7;--metric-edge:#d5a34c;--metric-ink:#795015;
+}
+[data-theme=light] #main-app :is(#product-section .catalog-overview-card[data-tone=teal],#sales-section .salePageStats article:nth-child(1),#dashboard-section .stat-card:nth-child(1),#dashboard-section .stat-card:nth-child(4)){
+  --metric-start:#cceee5;--metric-end:#effaf7;--metric-edge:#6bb2a5;--metric-ink:#145e52;
+}
+[data-theme=light] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=low]{
+  --metric-start:#fce8ba;--metric-end:#fff7e7;--metric-edge:#d5a34c;--metric-ink:#795015;
+}
+[data-theme=light] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=empty]{
+  --metric-start:#dce4ed;--metric-end:#f3f6fa;--metric-edge:#94a6bb;--metric-ink:#394c64;
+}
+[data-theme=light] #main-app #dashboard-section .stat-card:nth-child(4)[data-stock-state=out]{
+  --metric-start:#fce0e5;--metric-end:#fff3f5;--metric-edge:#df8396;--metric-ink:#92253d;
+}
+[data-theme=light] #main-app :is(#dashboard-section .stat-card .stat-top,#product-section .catalog-overview-card>span,#sales-section .salePageStats article>span){
+  color:#172337;
+}
+[data-theme=light] #main-app :is(#dashboard-section .stat-card h2,#product-section .catalog-overview-card>strong,#sales-section .salePageStats article>strong){
+  color:var(--metric-ink);
+}
+[data-theme=light] #main-app #dashboard-section .stat-card #low-stock{color:var(--metric-ink)!important}
+[data-theme=light] #main-app :is(#dashboard-section .stat-card small,#dashboard-section .stat-card .statDiff,#product-section .catalog-overview-card>small,#sales-section .salePageStats article>small){
+  color:#46566b;
+}
+[data-theme=light] #main-app #dashboard-section .stat-card .stat-icon{
+  color:var(--metric-ink);background:color-mix(in srgb,var(--metric-edge) 23%,white);
+}
+[data-theme=light] #main-app #dashboard-section .stat-card #open-product-list{
+  color:#394c64;border-color:#94a6bb;background:rgba(255,255,255,.65);
+}
+[data-theme=light] #main-app #product-section #catalog-profit-total[data-tone=loss]{color:#92253d}
+
+/* Light workspace refinement – colors only, isolated from dark mode. */
+:root[data-theme=light]{
+  --dx-bg:#f3f6fb;--dx-surface:#ffffff;--dx-ink:#18283e;--dx-muted:#53657c;
+  --dx-line:#d4deeb;--dx-blue:#225fb9;--dx-blue-soft:#eaf2ff;--ui-primary:#2862bd;
+  --market-quantity:#53657b;--dx-shadow:0 4px 16px rgba(31,55,87,.045);
+}
+/* White navigation with the same DAXEN mark and semantic active states. */
+[data-theme=light] #main-app .sidebar{background:#fff!important;border-color:#d4deeb!important;color:#18283e;box-shadow:2px 0 15px rgba(31,55,87,.035)}
+[data-theme=light] #main-app #nightHome{color:#142844}
+/* Preserve the approved white D and blue accent on every light-sidebar brand mark. */
+[data-theme=light] #main-app .sidebar :is(.logo-icon,.profile-icon){
+  background:#142844!important;border-radius:8px;box-shadow:none;border:0;
+}
+[data-theme=light] #main-app .sidebar :is(.logo-icon,.profile-icon,.ai-mark) svg path[fill="#fff"],
+[data-theme=light] #main-app .sidebar :is(.logo-icon,.profile-icon,.ai-mark) svg path[fill="#ffffff"]{fill:#fff}
+[data-theme=light] #main-app .sidebar :is(.logo-icon,.profile-icon,.ai-mark) svg path[fill="#0866ff"]{fill:#0866ff}
+[data-theme=light] #main-app .sidebar .menu-item{color:#435570;background:transparent;border:1px solid transparent;box-shadow:none}
+[data-theme=light] #main-app .sidebar .menu-item:hover{color:#174c9a;background:#f0f5fe}
+[data-theme=light] #main-app .sidebar .menu-item.active{color:#174b99!important;background:#e7f0ff!important;border-color:#bdd3f5!important;box-shadow:none!important}
+[data-theme=light] #main-app .sidebar .menu-item.active[href="#ai-section"]{color:#394c64!important;background:#e8edf3!important;border-color:#bdcad9!important}
+[data-theme=light] #main-app .sidebar #fold{color:#657892}
+[data-theme=light] #main-app .sidebar #fold:hover{color:#225fb9;background:#eaf2ff}
+[data-theme=light] #main-app .sidebar .menu-item:focus-visible{outline-color:#2862bd}
+[data-theme=light] #main-app .sidebar #sidebar-plans{color:#435570;border-top-color:#d4deeb;background:transparent}
+[data-theme=light] #main-app .sidebar #sidebar-plans:hover{background:#f0f5fe;border-color:#d4deeb}
+[data-theme=light] #main-app .sidebar #sidebar-plans strong{color:#18283e}
+[data-theme=light] #main-app .sidebar #sidebar-plans small{color:#53657c}
+/* Soft brand banner instead of a dark block in the light workspace. */
+[data-theme=light] #main-app #dashboard-section .welcome{
+  background:linear-gradient(110deg,#eaf2ff 0%,#dceaff 100%)!important;border-color:#bcd1ef!important;
+}
+[data-theme=light] #main-app #dashboard-section .welcome h2{color:#17345b}
+[data-theme=light] #main-app #dashboard-section .welcome p{color:#405b7e}
+[data-theme=light] #main-app #dashboard-section .welcome::after{border-bottom-color:#83a8dc;opacity:.2}
+[data-theme=light] #main-app #dashboard-section .welcome-icon{background:#142844!important;border-color:#142844;box-shadow:0 4px 12px rgba(39,90,157,.12)}
+[data-theme=light] #main-app #dashboard-section .welcome-icon svg path[fill="#fff"]{fill:#fff}
+/* Clean surfaces, clearer controls and table hierarchy. */
+[data-theme=light] #main-app .topbar{background:#fff!important;border-bottom-color:#d4deeb!important;box-shadow:none}
+[data-theme=light] #main-app #finder{background:#f7f9fc;border-color:#d4deeb;color:#18283e}
+[data-theme=light] #main-app #finder::placeholder{color:#62748a}
+[data-theme=light] #main-app #finder:focus{background:#fff;border-color:#2862bd}
+[data-theme=light] #main-app :is(#bell,#open-settings){background:#eef3fa;color:#38587f;border-color:#d4deeb}
+[data-theme=light] #main-app :is(#bell,#open-settings):hover{background:#e4edfc;color:#225fb9}
+[data-theme=light] #main-app :is(.panel,.suite article,.history-datebar){box-shadow:0 2px 9px rgba(31,55,87,.035)}
+[data-theme=light] #main-app :is(#product-section,.salePageRecords) .table-wrap th{background:#eaf0f8!important;color:#344962!important}
+[data-theme=light] #main-app :is(#product-section,.salePageRecords) .table-wrap td{border-color:#e0e7f0}
+[data-theme=light] #main-app #product-section .grid-product-row:nth-child(even):not(.isEditing) td,[data-theme=light] #main-app #sales-history tr:nth-child(even) td{background:#f7f9fc}
+[data-theme=light] #main-app #product-section .grid-product-row:hover:not(.isEditing) td,[data-theme=light] #main-app #sales-history tr:hover td{background:#edf4ff}
+[data-theme=light] #main-app #sales-history td:nth-child(3){color:#53657b}
+[data-theme=light] #main-app #product-section .product-tabs button[aria-pressed=true]:not([data-filter=archived]){background:#e2eeff;color:#194f9e;border-color:#9dbbe8}
+/* Silver AI identity, including active tab contrast. */
+[data-theme=light] #main-app #ai-section .dxai-hero{background:linear-gradient(120deg,#f2f5f9,#dfe7f1)!important;border:1px solid #c0cedd}
+[data-theme=light] #main-app #ai-section .dxai-hero h2{color:#20354c}
+[data-theme=light] #main-app #ai-section .dxai-hero p,[data-theme=light] #main-app #ai-section .dxai-date{color:#53657c}
+[data-theme=light] #main-app #ai-section .dxai-hero::after{background:#cbd8e82a;border-color:#aebed1;box-shadow:none;opacity:.6}
+[data-theme=light] #main-app #ai-section .dxai-tabs button[aria-pressed=true]{background:#e5ebf3!important;color:#344962!important;border-color:#b7c7d9!important;box-shadow:inset 0 -2px #9baec4}
+[data-theme=light] #main-app #ai-section .dxai-tabs button[aria-pressed=true] span{color:#fff!important}
+/* Detail analysis: coordinated summary colors, readable selection states. */
+[data-theme=light] #view17 .vChartCard{background:#f8fafd;border-color:#d4deeb}
+[data-theme=light] #view17 .vTabs{background:#eef3fa}
+[data-theme=light] #view17 .vTabs button[aria-pressed=true]{background:#fff;color:#194f9e;border:1px solid #a9c2ec;box-shadow:0 1px 4px #274b7b12}
+[data-theme=light] #view17 #vMetrics button[data-measure=revenue]{--card-tint:#e1f4ee;--card-edge:#83bdad;--card-ink:#145e52}
+[data-theme=light] #view17 #vMetrics button[data-measure=profit]{--card-tint:#fff0d1;--card-edge:#d8b370;--card-ink:#795015}
+[data-theme=light] #view17 #vMetrics button[data-measure=quantity]{--card-tint:#e8edf4;--card-edge:#a9b8cb;--card-ink:#394c64}
+[data-theme=light] #view17 #vMetrics button{background:linear-gradient(130deg,var(--card-tint),#fff);border-color:var(--card-edge)}
+[data-theme=light] #view17 #vMetrics button strong{color:var(--card-ink)}
+[data-theme=light] #view17 #vMetrics button[aria-pressed=true]{background:var(--card-tint);border-color:var(--card-ink);box-shadow:inset 0 -2px var(--card-ink)}
+[data-theme=light] #view17 .vHistory th{background:#eef3fa;color:#344962}
+[data-theme=light] #view17 .vHistory tbody tr:hover{background:#edf4ff}
+[data-theme=light] #main-app .trendTip,[data-theme=light] #view17 .trendTip{background:#fff;border-color:#bfcde0;color:#18283e;box-shadow:0 2px 7px rgba(31,55,87,.08)}
+
+
+/* AI light workspace – cohesive metric palette and clearer visual hierarchy. */
+[data-theme=light] #main-app #ai-section{
+  --ai-panel:#fff;--ai-soft:#f3f6fa;--ai-border:#d4deeb;--ai-accent:#225fb9;
+  --ai-green:#145e52;--ai-amber:#795015;--ai-red:#92253d;
+}
+[data-theme=light] #main-app #ai-section .dxai-hero{
+  background:radial-gradient(ellipse at 86% 65%,#2766cc 0%,transparent 52%),linear-gradient(115deg,#101e36 0%,#18385f 64%,#2459a0 100%)!important;
+  border-color:#294b78;min-height:164px;padding:24px 28px;box-shadow:0 7px 22px #19375f25;
+}
+[data-theme=light] #main-app #ai-section .dxai-hero-copy{max-width:72%}
+[data-theme=light] #main-app #ai-section .dxai-hero h2{color:#fff;font-size:clamp(23px,2vw,34px);margin:9px 0 6px;letter-spacing:-.04em;font-weight:800}
+[data-theme=light] #main-app #ai-section .dxai-hero p{color:#e0ebfc}
+[data-theme=light] #main-app #ai-section .dxai-hero .dxai-preview{color:#e5efff;background:#ffffff16;border-color:#b0c8ed66}
+[data-theme=light] #main-app #ai-section .dxai-brand{color:#3b506b}
+[data-theme=light] #main-app #ai-section .dxai-spark{
+  display:inline-grid;place-items:center;background:#dce6f3!important;color:#385a87;
+  border:1px solid #bbcce0;border-radius:7px;font-size:16px!important;line-height:1;
+}
+[data-theme=light] #main-app #ai-section .dxai-date{position:static;margin-top:10px;color:#c6d9f7;white-space:normal}
+[data-theme=light] #main-app #ai-section .dxai-hero .bot{
+  width:112px;right:6%;top:50%;transform:translateY(-50%);
+  mask-image:radial-gradient(ellipse 58% 54%,#000 60%,transparent 97%);
+}
+[data-theme=light] #main-app #ai-section .dxai-hero::after{opacity:.7;background:#85b1ff16;border-color:#91b7ff;box-shadow:0 -5px 28px #548cff54}
+[data-theme=light] #main-app #ai-section .dxai-tabs{background:#e8eef7;border-color:#c5d3e5;padding:5px;gap:5px;box-shadow:0 2px 8px #203d6010}
+[data-theme=light] #main-app #ai-section .dxai-tabs button{color:#435570}
+[data-theme=light] #main-app #ai-section .dxai-tabs button span{color:#637b98}
+[data-theme=light] #main-app #ai-section .dxai-tabs button[aria-pressed=true]{
+  background:linear-gradient(115deg,#1e4f92,#2867bc)!important;border-color:#275b9e!important;color:#fff!important;
+  box-shadow:0 3px 9px #1e4f9230;
+}
+[data-theme=light] #main-app #ai-section .dxai-tabs button:not([aria-pressed=true]):hover{background:#edf3fb;color:#225fb9}
+[data-theme=light] #main-app #ai-section .sxTools{gap:8px}
+[data-theme=light] #main-app #ai-section .sxTools button:not(.sxPrimary){
+  border-radius:9px;border-color:#cbd7e6!important;color:#344962!important;background:#fff!important;
+}
+[data-theme=light] #main-app #ai-section #ai-datebar{grid-column:1/-1;width:100%;border-color:#d4deeb;background:#fff}
+[data-theme=light] #main-app #ai-section #vKpi article{
+  --kpi-start:#e5edf7;--kpi-end:#f4f7fb;--kpi-edge:#c3d1e2;--kpi-ink:#36567f;
+  background:linear-gradient(125deg,var(--kpi-start),var(--kpi-end))!important;
+  border:1px solid var(--kpi-edge)!important;border-top:3px solid var(--kpi-ink)!important;
+  color:#18283e;box-shadow:0 4px 13px #1c365512;
+}
+[data-theme=light] #main-app #ai-section #vKpi article:nth-child(1){--kpi-start:#e0f1ec;--kpi-end:#f3faf7;--kpi-edge:#b4d7cb;--kpi-ink:#216858}
+[data-theme=light] #main-app #ai-section #vKpi article:nth-child(2){--kpi-start:#deebfc;--kpi-end:#f0f6ff;--kpi-edge:#b8cfee;--kpi-ink:#245da3}
+[data-theme=light] #main-app #ai-section #vKpi article:nth-child(3){--kpi-start:#f7eddb;--kpi-end:#fdf8ef;--kpi-edge:#e5d2af;--kpi-ink:#805c26}
+[data-theme=light] #main-app #ai-section #vKpi article:nth-child(4){--kpi-start:#e7edf4;--kpi-end:#f4f7fa;--kpi-edge:#c6d2e0;--kpi-ink:#415972}
+[data-theme=light] #main-app #ai-section #vKpi article strong{color:var(--kpi-ink);font-size:clamp(19px,1.55vw,29px);font-weight:800;font-variant-numeric:tabular-nums}
+[data-theme=light] #main-app #ai-section #vKpi article svg{color:var(--kpi-ink)}
+[data-theme=light] #main-app #ai-section #vKpi svg{filter:none}
+[data-theme=light] #main-app #ai-section #vKpi article small{color:#46566b}
+[data-theme=light] #main-app #ai-section #headline{
+  background:linear-gradient(110deg,#d8e7fb,#eef5fe)!important;
+  border:1px solid #b8cdeb;border-left:3px solid #3d78c7;box-shadow:none;
+}
+[data-theme=light] #main-app #ai-section #headline strong{color:#263f5c}
+[data-theme=light] #main-app #ai-section #headline::before{background:#d5e3f4;color:#355c88}
+[data-theme=light] #main-app #ai-section #brief-main .dxai-metric{
+  --tone:#536f92;background:#f8fafd!important;border:1px solid #cbd7e6!important;
+  box-shadow:0 2px 6px #273d600a;
+}
+[data-theme=light] #main-app #ai-section #brief-main .dxai-metric-icon{
+  background:#e6edf8;color:#42648c;text-shadow:none;
+}
+[data-theme=light] #main-app #ai-section #brief-main .dxai-metric-value{color:#18283e}
+[data-theme=light] #main-app #ai-section .dxai-panel{border-color:#c5d3e5!important;box-shadow:0 5px 17px #233d6012}
+[data-theme=light] #main-app #ai-section .dxai-panel > .dxai-section-head{padding-bottom:12px;border-bottom:1px solid #dce6f2}
+[data-theme=light] #main-app #ai-section .dxai-section-head h3{color:#1a3557;font-weight:800;letter-spacing:-.02em}
+[data-theme=light] #main-app #ai-section #ai-brief-insight-panel{background:linear-gradient(145deg,#edf4ff,#f8faff)!important}
+[data-theme=light] #main-app #ai-section #ai-brief-insight-panel .dxai-insight{background:#fff;border-color:#c8d9ee}
+@media(min-width:1291px){
+  [data-theme=light] #main-app #ai-section #brief-main .dxai-overview-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+  [data-theme=light] #main-app #ai-section #brief-main .dxai-overview-grid > .dxai-panel{padding:16px}
+}
+[data-theme=light] #main-app #ai-section .dxai-section-head p,
+[data-theme=light] #main-app #ai-section .dxai-metric-note:not(.green):not(.red):not(.amber):not(.blue){color:#53657c}
+[data-theme=light] #main-app #ai-section .dxai-text-button{color:#225fb9}
+[data-theme=light] #main-app #ai-section .dxai-empty,
+[data-theme=light] #main-app #ai-section .dxai-insight{background:#f3f6fa;border-color:#d4deeb}
+[data-theme=light] #main-app #ai-section .dxai-insight-icon.green{background:#d4efe7!important;color:#145e52!important}
+[data-theme=light] #main-app #ai-section .dxai-insight-icon.amber{background:#fff0d1!important;color:#795015!important}
+[data-theme=light] #main-app #ai-section #quick-panels article{--tone:#536f92}
+[data-theme=light] #main-app #ai-section #quick-panels article:nth-child(3){--tone:#237864}
+[data-theme=light] #main-app #ai-section #quick-panels .tile-title:before{text-shadow:none}
+[data-theme=light] #main-app #ai-section #quick-panels .quick-question{background:#f1f5fa;border:1px solid #e3eaf3;color:#435570}
+[data-theme=light] #main-app #ai-section #quick-panels .quick-question:hover{background:#e7f0ff!important;color:#225fb9}
+@media(min-width:721px){
+  [data-theme=light] #main-app #ai-section #vKpi:not(:has(article:nth-child(4))){grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  [data-theme=light] #main-app #ai-section .dxai-hero{padding:15px;min-height:138px}
+  [data-theme=light] #main-app #ai-section .dxai-hero .bot{width:82px;right:2%}
+  [data-theme=light] #main-app #ai-section .dxai-hero h2{font-size:21px}
+  [data-theme=light] #main-app #ai-section #ai-datebar{min-width:0}
+}
+
+
+/* Light AI finish – consistent brand mark and self-contained analysis panels. */
+[data-theme=light] #main-app{
+  --ai-brand-mark:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='5 5 92 90'%3E%3Cpath fill='%23ffffff' d='M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z'/%3E%3Cpath fill='%230866ff' d='M12 39h23v23H12z'/%3E%3C/svg%3E");
+}
+[data-theme=light] #main-app #ai-section .dxai-brand{
+  gap:8px;color:#f0f5ff;font-weight:800;letter-spacing:.035em;
+}
+[data-theme=light] #main-app #ai-section .dxai-brand .dxai-spark,
+[data-theme=light] #main-app .sidebar a[href="#ai-section"] .ai-mark{
+  display:inline-block;flex:none;width:23px;height:23px;
+  background:#142844 var(--ai-brand-mark) center/76% no-repeat!important;
+  border:0;border-radius:5px;box-shadow:none;font-size:0!important;color:transparent;
+}
+[data-theme=light] #main-app #ai-section .dxai-hero .bot{
+  width:122px;mask-image:radial-gradient(ellipse 53% 51% at 50% 47%,#000 57%,transparent 97%);
+}
+[data-theme=light] #main-app #ai-section #quick-panels{gap:14px;align-items:stretch}
+[data-theme=light] #main-app #ai-section #quick-panels article.dxai-panel{
+  --tile-color:#225fb9;--tile-soft:#e2edfc;--tile-edge:#b5cbe8;
+  padding:17px 18px;margin:0;background:linear-gradient(180deg,#f1f6fd 0,#fff 100px)!important;border:1px solid #cedae9!important;
+  border-top:2px solid var(--tile-edge)!important;box-shadow:0 3px 12px #273d600a;
+}
+[data-theme=light] #main-app #ai-section #quick-panels article.dxai-panel:nth-child(2){
+  --tile-color:#425a77;--tile-soft:#e8eef6;--tile-edge:#bdcbdc;
+  background:linear-gradient(180deg,#f1f4f8 0,#fff 100px)!important;
+}
+[data-theme=light] #main-app #ai-section #quick-panels article.dxai-panel:nth-child(3){
+  --tile-color:#216858;--tile-soft:#e1f1eb;--tile-edge:#b3d4c8;
+  background:linear-gradient(180deg,#eff7f4 0,#fff 100px)!important;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .tile-title{
+  width:100%;display:flex;align-items:center;text-align:left;gap:10px;
+  color:var(--tile-color);font-size:17px;font-weight:750;margin:0 0 14px;padding:0 0 13px;
+  border-bottom:1px solid #e1e8f1;border-radius:0;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .tile-title::before{
+  display:grid;place-items:center;width:32px;height:32px;flex:none;padding:0;margin:0;
+  border-radius:8px;background:var(--tile-soft);color:var(--tile-color);font-size:19px;text-shadow:none;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .tile-title:hover{color:#174c9a}
+[data-theme=light] #main-app #ai-section #quick-panels :is(input,select){
+  background:#f7f9fc;border:1px solid #bfcde0;color:#253b56;
+  min-height:41px;font-size:13px;border-radius:9px;
+}
+[data-theme=light] #main-app #ai-section #quick-panels input::placeholder{color:#53657c}
+[data-theme=light] #main-app #ai-section #quick-panels :is(input,select):focus{border-color:#2862bd;background:#fff}
+[data-theme=light] #main-app #ai-section #quick-panels .quick-question{
+  position:relative;padding:10px 27px 10px 10px;min-height:37px;margin-top:7px;
+  border:1px solid #dce5f0;background:#f4f7fb;color:#354b68;line-height:1.45;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .quick-question::after{
+  content:'›';position:absolute;right:10px;top:50%;transform:translateY(-50%);color:#56769f;font-size:18px;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .bar{
+  padding:12px 0;gap:8px;border-bottom:1px solid #e2e9f1;color:#435570;font-size:13px;
+}
+[data-theme=light] #main-app #ai-section #quick-panels .bar:last-child{border-bottom:0}
+[data-theme=light] #main-app #ai-section #quick-panels .bar strong{
+  color:#203851;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums;margin-left:auto;
+}
+[data-theme=light] #main-app #ai-section #quick-panels article:nth-child(3) .bar strong{color:#203851}
+[data-theme=light] #main-app #ai-section #quick-panels .dxai-empty{
+  margin-top:10px;background:#f7f9fc;border:1px solid #d4deeb;
+  color:#435570;padding:14px 12px;line-height:1.65;
+}
+[data-theme=light] #main-app #ai-section #rating{padding:18px}
+[data-theme=light] #main-app #ai-section #vShare{padding:12px 0}
+[data-theme=light] #main-app #ai-section #vShare .vDonut strong{color:#203851;font-weight:750}
+[data-theme=light] #main-app #ai-section #vShare .vLegend small{
+  color:#53657c;font-size:12px;line-height:1.6;
+}
+[data-theme=light] #main-app #ai-section #rating summary{
+  padding:10px 12px;margin:9px 0;border:1px solid #d4deeb;border-radius:8px;background:#f4f7fb;color:#405675;
+}
+[data-theme=light] #main-app #ai-section #leaders h4{color:#273e5b}
+[data-theme=light] #main-app #ai-section #leaders .leader{color:#344962;border-color:#e1e8f1}
+[data-theme=light] #main-app #ai-section #leaders .leader:hover{border-radius:8px}
+@media(max-width:720px){
+  [data-theme=light] #main-app #ai-section .dxai-hero .bot{width:82px;right:2%}
+  [data-theme=light] #main-app #ai-section #quick-panels article.dxai-panel{padding:14px}
+  [data-theme=light] #main-app #ai-section #rating{padding:13px}
+  [data-theme=light] #main-app .sidebar a[href="#ai-section"] .ai-mark{width:19px;height:19px}
+}
