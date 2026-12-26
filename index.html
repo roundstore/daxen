@@ -8,15 +8,69 @@
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Crect width=%27100%27 height=%27100%27 rx=%2720%27 fill=%27%230b1526%27/%3E%3Cpath fill=%27white%27 d=%27M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z%27/%3E%3Cpath fill=%27%230866ff%27 d=%27M12 39h23v23H12z%27/%3E%3C/svg%3E">
     <meta name="description" content="DAXEN — 판매와 재고를 하나로 관리하는 커머스 운영 시스템.">
     <title>DAXEN | Commerce Management</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=preview20">
+    <link rel="stylesheet" href="shop-sync.css?v=4">
+    <link rel="stylesheet" href="motion.css?v=release1">
+    <link rel="stylesheet" href="release.css?v=20">
 </head>
 <body>
-
-<section class="auth-screen" id="auth-screen">
-    <div class="auth-card">
-        <div class="auth-brand"><span class="auth-logo"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></span><span>DAXEN</span></div>
-        <p class="auth-eyebrow">SMART STORE MANAGEMENT</p>
-        <h1 id="auth-title">매장 운영을 더 간편하게</h1>
+<section class="auth-screen auth-preview-shell" id="auth-screen" aria-labelledby="auth-title"><div class="auth-ambient" aria-hidden="true"></div>
+<header class="auth-top"><div class="auth-brand"><svg viewBox="5 5 92 90" aria-hidden="true"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg>DAXEN</div></header>
+<div class="auth-scene">
+  <svg class="auth-art" viewBox="0 0 680 340" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="platform" x2="0" y2="1"><stop stop-color="#344465"/><stop offset="1" stop-color="#17243b"/></linearGradient>
+      <linearGradient id="blue" x2="1" y2="1"><stop stop-color="#9bc5ff"/><stop offset="1" stop-color="#5385ed"/></linearGradient>
+      <linearGradient id="purple" x2="1" y2="1"><stop stop-color="#e2b9ff"/><stop offset="1" stop-color="#a284e7"/></linearGradient>
+      <linearGradient id="mint" x2="1" y2="1"><stop stop-color="#b1f8e3"/><stop offset="1" stop-color="#5dbeb2"/></linearGradient>
+      <linearGradient id="gold" x2="1" y2="1"><stop stop-color="#ffe2a3"/><stop offset="1" stop-color="#e2ae63"/></linearGradient>
+      <radialGradient id="art-light"><stop stop-color="#887de4" stop-opacity=".28"/><stop offset="1" stop-color="#887de4" stop-opacity="0"/></radialGradient>
+    </defs>
+    <ellipse cx="340" cy="170" rx="320" ry="160" fill="url(#art-light)"/>
+    <path d="M30 230L340 75 650 230 340 324Z" fill="#142033" opacity=".8" transform="translate(0 7)"/>
+    <path d="M30 230L340 75 650 230 340 324Z" fill="url(#platform)" stroke="#7589bb" stroke-opacity=".3"/>
+    <path d="M69 233L340 98 611 233M122 255L392 120M180 273L450 149M242 294L507 177M280 105L569 251M219 136L506 271M155 166L439 293" fill="none" stroke="#9aaac8" stroke-opacity=".08"/>
+    <path d="M60 226L185 159 345 240 490 165 610 225" stroke="#78a8ff" stroke-width="2" fill="none" class="flowline"/>
+    <path d="M155 260L257 209 395 278 514 220" stroke="#86d9c7" stroke-width="1.5" fill="none" class="flowline flowline-alt"/>
+    <g class="floating"><g transform="translate(95 140)">
+      <path d="M0 0L56 -29 112 0 56 29Z" fill="url(#mint)"/>
+      <path d="M0 0L56 29V96L0 67Z" fill="#4c9e9b"/><path d="M56 29L112 0V67L56 96Z" fill="#286c78"/>
+      <path d="M24 -12L80 17V42L90 37V12L34 -17Z" fill="#d5fff1" opacity=".8"/>
+      <path d="M12 40L34 51M12 49L28 57" stroke="#b9e9dc" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <g class="floating f2"><g transform="translate(260 83)">
+      <path d="M0 0L78 -40 156 0 78 40Z" fill="url(#blue)"/>
+      <path d="M0 0L78 40V132L0 92Z" fill="#4e7ed2"/><path d="M78 40L156 0V92L78 132Z" fill="#2b4e99"/>
+      <path d="M33 -17L111 23V56L125 49V16L47 -24Z" fill="#d3e5ff" opacity=".8"/>
+      <path d="M17 54L47 69M17 66L39 77" stroke="#b7d3ff" stroke-width="4" stroke-linecap="round"/>
+    </g></g>
+    <g class="floating f3"><g transform="translate(458 160)">
+      <path d="M0 0L56 -29 112 0 56 29Z" fill="url(#purple)"/>
+      <path d="M0 0L56 29V96L0 67Z" fill="#9677cb"/><path d="M56 29L112 0V67L56 96Z" fill="#634d9b"/>
+      <path d="M24 -12L80 17V42L90 37V12L34 -17Z" fill="#f2dfff" opacity=".8"/>
+      <path d="M12 40L34 51M12 49L28 57" stroke="#e7d6fd" stroke-width="3" stroke-linecap="round"/>
+    </g></g>
+    <g class="floating f3"><g transform="translate(484 24)">
+      <rect width="116" height="94" rx="14" fill="#263653" stroke="#647aa6"/>
+      <path d="M18 72H98" stroke="#667a9c"/>
+      <g class="bars"><rect x="21" y="42" width="13" height="30" rx="3" fill="#79d9bd"/><rect x="41" y="30" width="13" height="42" rx="3" fill="#87afff"/><rect x="61" y="36" width="13" height="36" rx="3" fill="#c2a3f7"/><rect x="81" y="15" width="13" height="57" rx="3" fill="#f4c77e"/></g>
+    </g></g>
+    <g class="floating f2"><g transform="translate(84 35)">
+      <rect width="74" height="65" rx="16" fill="#273c4e" stroke="#6aab9d"/>
+      <circle cx="37" cy="32" r="18" fill="#7bd7bb" opacity=".15"/>
+      <path d="M27 32L34 39 48 24" fill="none" stroke="#a3efce" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+    </g></g>
+    <g class="floating"><g transform="translate(360 247)">
+      <path d="M0 0L35 -18 70 0 35 18Z" fill="url(#gold)"/>
+      <path d="M0 0L35 18V48L0 30Z" fill="#bf9156"/><path d="M35 18L70 0V30L35 48Z" fill="#986c40"/>
+      <path d="M15 -8L50 10V24L57 20V6L22 -12Z" fill="#fff0ca" opacity=".85"/>
+    </g></g>
+    <g class="spark" fill="#f2b3a4"><path d="M225 45L229 56 240 60 229 64 225 75 221 64 210 60 221 56Z"/><circle cx="605" cy="148" r="4"/><circle cx="73" cy="132" r="3"/></g>
+    <g class="spark spark-alt" fill="#d6e4ff"><circle cx="191" cy="111" r="2.5"/><circle cx="440" cy="46" r="3"/><circle cx="282" cy="271" r="3"/></g>
+  </svg>
+  <button class="auth-motion-toggle" id="preview-motion-toggle" type="button" aria-pressed="false" aria-label="애니메이션 일시정지"><span aria-hidden="true">Ⅱ</span></button>
+</div>
+<div class="auth-card dxEntryCard"><div class="login-side"><h1 id="auth-title">로그인</h1>
         <p class="auth-description">상품, 재고, 판매를 한곳에서 관리하세요.</p>
 
         <div class="auth-tabs">
@@ -28,18 +82,17 @@
             <label for="auth-email">이메일</label>
             <input type="email" id="auth-email" placeholder="이메일 주소" autocomplete="email" required>
             <label for="auth-password">비밀번호</label>
-            <input type="password" id="auth-password" placeholder="비밀번호 입력" autocomplete="current-password" required>
+            <div class="password-line"><input type="password" id="auth-password" placeholder="비밀번호 입력" autocomplete="current-password" required><button type="button" id="reveal">보기</button></div>
             <button type="submit" class="auth-primary" id="auth-submit">로그인</button>
         </form>
         <button type="button" class="text-button forgot-password" id="forgot-password">비밀번호를 잊으셨나요?</button>
 
         <p class="auth-message" id="auth-message" role="status"></p>
+        <p id="auth-preview-note" class="auth-footnote" hidden>검증용 파일 · 실제 계정 연결은 운영 배포 후 사용 가능합니다.</p>
         <div class="auth-divider"><span>또는</span></div>
         <button type="button" class="auth-guest" id="start-guest">무료체험 시작하기</button>
         <p class="auth-footnote">무료체험은 탭을 닫거나 체험을 종료하면 정리됩니다. 새로고침 중에는 데이터가 유지됩니다.</p>
-    </div>
-</section>
-
+    </div></div></section>
 <div id="password-reset-panel" class="password-reset-panel" hidden>
     <p class="auth-footnote">
         이메일로 받은 6자리 인증번호와 새 비밀번호를 입력하세요.
@@ -82,27 +135,30 @@
 
 <div class="app" id="main-app">
     <aside class="sidebar">
-        <div class="logo">
-            <div class="logo-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
+        <button type="button" class="logo" id="nightHome" aria-label="대시보드로 이동">
+            <div class="logo-icon"><svg viewBox="5 5 92 90" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
             <span>DAXEN</span>
-        </div>
+        </button>
 
-        <p class="menu-title">MAIN MENU</p>
+        <button id="fold" aria-label="메뉴 접기" title="메뉴 접기">‹</button>
 
         <nav class="menu">
             <a href="#dashboard-section" class="menu-item active"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> 대시보드</a>
             <a href="#product-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h9l9 9-9 9-9-9z"/><circle cx="8" cy="8" r="1"/></svg> 상품 관리</a>
-            <a href="#sales-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h3l3 13h12l2-10H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></svg> 판매 관리</a>
+            <a href="#sales-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 4h2l2.4 11h11.2L21 7H6"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg> 판매 관리</a>
+            <a href="#ai-section" class="menu-item">✦ DAXEN AI</a>
+            <a href="#shop-section" class="menu-item"><svg class="nav-icon" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8" fill="none"><path d="M3 10l2-6h14l2 6q-3 5-6 0q-3 5-6 0q-3 5-6 0M5 13v7h14v-7M10 20v-5h4v5"/></svg>쇼핑몰 연결</a>
         </nav>
 
         <div class="sidebar-bottom">
-            <div class="profile">
-                <div class="profile-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#0b1526" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
-                <div>
+            <button type="button" class="profile" id="sidebar-plans" aria-label="이용 플랜 선택" aria-haspopup="dialog" title="이용 플랜 선택">
+                <span class="profile-icon"><svg viewBox="5 5 92 90" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></span>
+                <span class="profile-copy">
                     <strong>DAXEN</strong>
                     <small id="profile-plan-label">FREE PLAN</small>
-                </div>
-            </div>
+                </span>
+                <svg class="profile-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg>
+            </button>
         </div>
     </aside>
 
@@ -113,83 +169,105 @@
                 <p id="page-description">판매와 재고를 한눈에 관리하세요.</p>
             </div>
 
-            <div class="topbar-right">
-                <span class="status" id="account-status">● 시스템 정상 작동</span>
+            <div class="finder"><input type="search" id="finder" autocomplete="off" placeholder="상품, 메뉴, AI 질문 검색" aria-label="통합 검색"><div id="matches" class="float" hidden></div></div>
+<div class="topbar-right"><button id="bell" aria-expanded="false" aria-controls="inbox" aria-label="재고 알림"><svg viewBox="0 0 24 24" width="23" height="23" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M5 10a7 7 0 0 1 14 0v4l2 3H3l2-3zM9 20q3 4 6 0"/></svg><b id="unread" hidden></b></button>
+<div class="float" id="inbox" hidden><div class="bar"><h3>알림</h3><button id="read-all">모두 읽음</button></div><div id="inbox-tabs"></div><div id="inbox-list"></div><button id="alert-prefs">알림 설정 ›</button></div>
+                <span id="test-env-badge" hidden>DAXEN-TEST</span><span class="status" id="account-status">● 시스템 정상 작동</span>
                 <button type="button" class="settings-button" id="convert-account-button">계정 만들기</button>
-                <button type="button" class="settings-button" id="open-settings">설정</button>
-                <button type="button" class="logout-button" id="logout-button">로그아웃</button>
+                <button type="button" class="settings-button settings-icon" id="open-settings" title="설정" aria-label="설정"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M10.3 3h3.4l.6 2.4 1.4.8 2.4-.7 1.7 2.9-1.8 1.7v1.8l1.8 1.7-1.7 2.9-2.4-.7-1.4.8-.6 2.4h-3.4l-.6-2.4-1.4-.8-2.4.7-1.7-2.9 1.8-1.7v-1.8L4.2 8.4l1.7-2.9 2.4.7 1.4-.8z" transform="translate(0 1)"/><circle cx="12" cy="12" r="3"/></svg></button>
+                
             </div>
         </header>
 
-        <section id="dashboard-section">
-            <div class="welcome">
+        <button type="button" id="shopBanner">쇼핑몰 연결 상태</button><section id="shop-section" hidden>
+ <div class="shopHead shopTitle"><div><small id="shopSource"></small><h2>쇼핑몰 연결</h2><p>온라인 주문과 재고를 한곳에서 확인하세요.</p></div>
+ <div class="shopActions"><button id="shopUpdate" hidden>지금 동기화</button><button id="shopAuto" type="button" aria-pressed="true" hidden>자동 조회 중지</button><button id="shopDisconnect" hidden>연결 해제</button><button id="shopToggle">내 쇼핑몰 조회</button></div></div>
+ <div class="shopConnection">
+  <div class="shopConnectionMain"><span class="shopConnectionIcon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M10 13a4 4 0 0 0 6 0l4-4a4 4 0 0 0-6-6l-2 2M14 11a4 4 0 0 0-6 0l-4 4a4 4 0 0 0 6 6l2-2" stroke-linecap="round"/></svg></span><div><h3 id="shopConnectionName">연결되지 않음</h3><span id="shopHealth" role="status"></span><p id="shopTime"></p></div></div>
+  <div class="shopConnectionStat"><small>상품 SKU</small><strong id="shopSkuCount">0개</strong></div>
+  <div class="shopConnectionStat"><small>최근 접수 주문</small><strong id="shopLastOrder">—</strong></div>
+  <div class="shopConnectionStat"><small>쇼핑몰 전송 서버</small><strong>확인 안 됨</strong><small>조회 연결과 별도</small></div>
+ </div>
+ <div id="shopMsg" role="status"></div>
+ <div id="shopNumbers"></div>
+ <div id="shopAttention" hidden>
+  <div><strong id="shopAttentionTitle"></strong><p id="shopAttentionText"></p></div><button id="shopReview" type="button">보류 주문 보기</button>
+ </div>
+ <div class="shopGrid">
+ <article><div class="shopHead"><div><h3>주문 내역</h3><small id="shopOrderCount"></small></div><select id="shopFilter" aria-label="주문 필터"><option value="">전체 주문</option><option value="applied">판매 완료</option><option value="hold">확인 필요</option><option value="change">취소 · 반품</option></select></div>
+ <input type="search" id="shopSearch" placeholder="주문 번호 또는 SKU 검색" aria-label="주문 검색" autocomplete="off">
+ <div id="shopOrders"></div><p>취소·보류 건은 매출에서 제외하고 반품은 처리일에 차감해요.</p></article>
+ <article><h3>온라인 재고</h3><div id="shopItems"></div><p>수동 상품과 SKU가 같아도 재고를 따로 관리해요.</p><button id="shopDashboard">대시보드 보기 →</button></article>
+ </div>
+ <article id="shopDemo" hidden><div class="shopHead"><h3>예시 주문으로 연습하기</h3><button id="shopReset">예시 주문 시작</button></div><p>WEB-A2는 전체 취소, ORDER-A1은 한 개씩 반품할 수 있어요. 예시는 서버에 저장되지 않아요.</p>
+ <div class="shopActions"><button id="shopCancel">2개 주문 취소</button><button id="shopReturn">정상 반품 · 재입고</button><button id="shopBroken">불량 반품 · 재입고 제외</button><button id="shopHold">재고 부족 예시</button></div></article>
+ <p>자동 주문은 읽기 전용으로 표시합니다. 직접 기록한 같은 주문은 중복 집계될 수 있으니 중복 등록하지 마세요. 실제 쇼핑몰 연동 서버가 개통된 뒤 조회할 수 있습니다.</p>
+</section>
+<section id="dashboard-section">
+            <div class="suite sxFlex" id="sxBar"><div class="sxFlex"><button data-tool="ops">목표 · 비용</button><button data-tool="supply">거래처 · 발주</button><button data-tool="strategy">사업 분석</button><button data-tool="report">실적 보고서</button></div><div id="sxDev"><select id="sxPlan" hidden aria-label="개발 플랜"><option>FREE</option><option>PRO</option><option selected>BUSINESS</option></select></div></div><div id="first-guide" hidden></div><div class="welcome">
                 <div>
-                    <h2>Welcome to <em>DAXEN</em></h2>
-                    <p>상품부터 재고, 판매까지 한곳에서 관리하세요.</p>
+                    <h2>판매 현황</h2>
+                    <p>상품·재고·판매를 한곳에서 관리하세요.</p>
                 </div>
-                <div class="welcome-icon"><svg viewBox="0 0 100 100" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
+                <div class="welcome-icon"><svg viewBox="5 5 92 90" aria-hidden="true" xmlns="http://www.w3.org/2000/svg"><path fill="#fff" d="M22 12H53a38 38 0 0 1 0 76H14l13-20h26a18 18 0 0 0 0-36H15z"/><path fill="#0866ff" d="M12 39h23v23H12z"/></svg></div>
             </div>
 
+<div id="dash-datebar" class="history-datebar" aria-label="조회 날짜"><div class="history-datecopy"><strong>조회 기준일</strong><small id="dash-datestatus" role="status"></small></div><div class="history-dateactions"><button type="button" id="dash-prev" aria-label="이전 날짜">‹</button><input type="date" id="dash-dateinput" aria-label="조회 날짜" min="1900-01-01"><button type="button" id="dash-next" aria-label="다음 날짜">›</button><button type="button" id="dash-today">오늘</button></div></div>
             <div class="stats">
                 <div class="stat-card">
                     <div class="stat-top">
+                        <span id="all-total-sales-label">오늘 매출</span>
+                        <span class="stat-icon purple">▥</span>
+                    </div>
+                    <h2 id="total-sales">0원</h2><div class="statDiff" id="diff-total-sales"></div>
+                    <small id="dash-day-note">환불 반영 · 오늘 집계 중</small>
+                </div>
+
+                <div class="stat-card">
+                    <div class="stat-top">
                         <span id="month-total-sales-label">이번 달 누적 매출</span>
-                        <span class="stat-icon blue">₩</span>
+                        <span class="stat-icon blue">▤</span>
                     </div>
-                    <h2 id="month-total-sales">0원</h2>
-                    <small>이번 달 실제 판매 금액</small>
+                    <h2 id="month-total-sales">0원</h2><div class="statDiff" id="diff-month-total-sales"></div>
+                    <small id="dash-month-note">이번 달 환불 반영 매출</small>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span id="all-total-sales-label">전체 누적 매출</span>
-                        <span class="stat-icon purple">₩</span>
+                        <span id="month-total-profit-label">오늘 매출총이익</span>
+                        <span class="stat-icon green">◈</span>
                     </div>
-                    <h2 id="total-sales">0원</h2>
-                    <small>전체 판매 기록 기준</small>
-                </div>
-
-                <div class="stat-card">
-                    <div class="stat-top">
-                        <span id="month-total-profit-label">이번 달 누적 이익</span>
-                        <span class="stat-icon green">↗</span>
-                    </div>
-                    <h2 id="total-profit">0원</h2>
+                    <h2 id="total-profit">0원</h2><div class="statDiff" id="diff-total-profit"></div>
                     <small id="month-profit-note">원가 기록이 있는 판매 기준</small>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span>재고 부족 상품</span>
-                        <span class="stat-icon orange">!</span>
+                        <span id="dash-stock-label">재고 부족 상품</span>
+                        <span class="stat-icon orange">◇</span>
                     </div>
-                    <h2 id="low-stock">0개</h2>
-                    <small>재고 5개 이하 상품</small>
+                    <button type="button" id="stock-card-open" aria-label="재고 부족 상품 알림 보기"><h2 id="low-stock">0개</h2></button><div class="statDiff" id="diff-low-stock"></div>
+                    <small id="limit-message"></small>
                 </div>
 
                 <div class="stat-card">
                     <div class="stat-top">
-                        <span>등록 상품</span>
+                        <span id="dash-product-label">등록 상품</span>
                         <span class="stat-icon blue">▣</span>
                     </div>
-                    <h2 id="product-count">0개</h2>
+                    <h2 id="product-count">0개</h2><div class="statDiff" id="diff-product-count"></div>
                     <button type="button" id="open-product-list" class="dx-link">판매 중 상품 보기 →</button>
                 </div>
             </div>
 
 
-            <div class="panel chart-panel">
-                <div class="panel-header">
-                    <div>
-                        <h3 id="chart-title">최근 7일 매출</h3>
-                        <p id="chart-description">그래프를 클릭하면 상품별 매출 기여도를 확인할 수 있습니다.</p>
-                    </div>
-                    <span class="plan-chip">FREE</span>
-                </div>
-                <div id="chart-layout"><div class="chart-container"><canvas id="sales-chart" aria-label="최근 7일 매출 그래프"></canvas></div><div id="chart-breakdown" hidden></div></div><button type="button" id="chart-switch" class="dx-link">상품별 매출 기여도 보기 →</button>
-            </div>
-
-            <div class="content-grid" style="grid-template-columns: 1fr;">
+            <div id="lifetime-summary" class="lifetime-summary"><span><span id="dash-lifetime-label">전체 누적 매출</span> <b id="lifetime-revenue">0원</b></span><span><span id="dash-lifetime-profit-label">전체 누적 매출총이익</span> <b id="lifetime-profit">0원</b></span></div>
+            <div class="suite" id="dxOverview">
+<div class="sxFlex"><div><h3>판매 분석</h3><small id="dash-chart-note">오늘 포함 · 환불일 기준 순매출</small></div><div class="sxFlex"><select id="sxMetric" aria-label="추이 지표"><option value="revenue">매출</option><option value="profit">매출총이익</option><option value="quantity">판매량</option></select><select id="sxDays" aria-label="조회 기간"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="12">최근 12개월</option></select></div></div>
+<div class="sxCharts"><article><div class="sxFlex"><h3 id="sxTitle"></h3><button id="expandTrend">상세 분석 ↗</button></div><strong id="sxTotal"></strong><div class="trend-options"><span id="sxTrendLegend"></span><span id="sxProfitLegend" class="goldChartLegend" hidden>매출총이익</span><label id="sxOverlayWrap" hidden><input id="sxOverlay" type="checkbox" checked> 매출총이익 함께 보기</label></div><div id="sxGraph"></div><small id="sxHint" aria-live="polite"></small></article>
+<article><div class="sxFlex"><h3>상품별 매출 기여도</h3><button id="expandShare">순위 보기 ↗</button></div><small id="sxShareBasis">순매출 비중 · 직전 동일 길이 기간 대비</small><div id="sxShare"></div></article></div>
+<details id="sxCompareDetails" hidden><summary>기간별 매출 비교</summary><div id="sxCompare"></div></details><div id="sxPriority" hidden></div></div>
+<div class="content-grid" id="legacy-stock-panel" hidden style="display:none;">
                 <div class="panel">
                     <div class="panel-header">
                         <div>
@@ -211,17 +289,27 @@
         </section>
 
         <section class="panel product-section" id="product-section" hidden>
+            <div class="catalog-overview" aria-label="직접 등록한 판매 중 상품 현황">
+                <article class="catalog-overview-card" data-tone="blue"><span>판매 중 상품</span><strong id="catalog-active-count">0개</strong><small>직접 등록 · 옵션 포함</small></article>
+                <article class="catalog-overview-card" data-tone="violet"><span>현재 재고</span><strong id="catalog-stock-total">0개</strong><small>판매 중 상품 기준</small></article>
+                <article class="catalog-overview-card" data-tone="amber"><span>재고 주의</span><strong id="catalog-low-count">0개</strong><small id="catalog-low-threshold">5개 이하 · 품절 포함</small></article>
+                <article class="catalog-overview-card" data-tone="teal"><span>예상 재고 이익</span><strong id="catalog-profit-total">₩ 0</strong><small>(판매가 − 원가) × 재고</small></article>
+            </div>
             <div class="panel-header">
                 <div>
-                    <h3>상품 관리</h3>
-                    <p>셀을 클릭해 입력하세요. Tab 이동 · Enter 저장 · Esc 취소</p>
+                    <h3>상품 목록</h3>
                 </div>
-                <span id="product-grid-status" role="status" class="grid-status">직접 입력 모드</span>
+                <span id="product-grid-status" role="status" class="grid-status"></span>
             </div>
+            <article id="linkedCatalog" class="linked-catalog" hidden>
+                <div class="linked-catalog-head"><div><h3>온라인 상품 · 자동 동기화</h3><p id="linkedCatalogSource"></p></div><button type="button" id="linkedCatalogOpen">연결 관리 →</button></div>
+                <div class="linked-catalog-scroll"><table><thead><tr><th>SKU</th><th>현재 재고</th><th>원가</th></tr></thead><tbody id="linkedCatalogRows"></tbody></table></div>
+                <p>연결 상품은 조회 전용입니다. 입출고 및 판매 기록은 원래 쇼핑몰에서 관리하세요.</p>
+            </article>
 
-            <div class="product-filter-bar">
+            <div class="suite catalog-toolbar"><div class="sxTools"><button type="button" id="catalog-add" class="sxPrimary">＋ 상품 등록</button><button data-tool="bulk">CSV 등록</button><button data-tool="supply">거래처 · 발주</button></div><button type="button" id="catalog-direct" aria-pressed="false">빠른 입력</button></div><div id="no-products" hidden></div><div class="product-filter-bar">
                 <div class="product-tabs" role="group" aria-label="판매 상태"><button type="button" data-filter="active">판매 중</button><button type="button" data-filter="archived">판매 종료</button><button type="button" data-filter="all">전체</button></div>
-                <input id="product-search" type="search" placeholder="상품명 검색" aria-label="상품명 검색">
+                <input id="product-search" type="search" placeholder="상품명 또는 SKU 검색" aria-label="상품명 검색">
                 <span id="product-filter-count" role="status"></span>
             </div>
             <div class="table-wrap">
@@ -232,13 +320,13 @@
                             <th>판매 가격</th>
                             <th>원가</th>
                             <th>재고</th>
-                            <th>예상 이익 (전체 재고)</th>
+                            <th>예상 이익 <small>전체 재고 기준</small></th>
                             <th>관리</th>
                         </tr>
                     </thead>
                     <tbody id="product-list"></tbody>
-                    <tfoot id="product-entry"></tfoot>
-                </table>
+                    <tfoot id="product-entry" hidden></tfoot>
+                </table><div id="catalog-no-results" hidden></div>
             </div>
         </section>
 
@@ -250,7 +338,7 @@
                 </div>
             </div>
 
-            <div id="detail-summary" class="detail-summary"></div><p id="detail-archived" hidden>판매 종료 상품입니다. 신규 입출고는 판매 재개 후 가능합니다.</p><form class="inventory-form" id="inventory-form">
+            <div id="sxFamily" class="suite"></div><div id="detail-summary" class="detail-summary"></div><p id="detail-archived" hidden>판매 종료 상품입니다. 신규 입출고와 판매는 판매 재개 후 가능합니다. 기존 판매의 반품은 처리할 수 있습니다.</p><div class="detail-workspace" id="detail-workspace"><section class="detail-operation-card" id="detail-operation-card" aria-label="상품 작업"><div class="operation-tabs" role="group" aria-label="상품 작업"><button type="button" data-operation="stock" aria-pressed="true">입고 · 출고</button><button type="button" data-operation="sale" aria-pressed="false">판매 등록</button></div><div id="stock-entry"><form class="inventory-form" id="inventory-form">
                 <div hidden>
                     <label for="inventory-product">상품 선택</label>
                     <select id="inventory-product" required>
@@ -262,15 +350,25 @@
                     <div hidden><select id="inventory-type"><option value="in">입고</option><option value="out">출고</option></select></div>
                     <div class="stock-adjust-head"><label for="inventory-quantity">재고 변경 수량</label><div class="stock-units" role="group" aria-label="변경 단위"><button type="button" data-stock-unit="1" aria-pressed="true">×1</button><button type="button" data-stock-unit="10" aria-pressed="false">×10</button><button type="button" data-stock-unit="100" aria-pressed="false">×100</button></div></div>
                     <div class="stock-adjust-row"><button type="button" id="stock-minus" aria-label="수량 감소">−</button><input type="number" id="inventory-quantity" step="1" value="0" required aria-describedby="stock-preview"><button type="button" id="stock-plus" aria-label="수량 증가">+</button></div>
-                    <small>양수는 입고, 음수는 출고 · 직접 입력 가능</small>
+                    <small>+ 입고 / − 출고 · 직접 입력 가능</small>
                     <div id="stock-preview" role="status"></div>
                     <p id="stock-limit-note" role="status" hidden>재고는 0개 미만이 될 수 없습니다.</p>
                     <input type="text" id="inventory-memo" maxlength="200" placeholder="메모 (선택 사항)" aria-label="메모 (선택 사항)">
                     <div class="stock-adjust-actions"><button type="button" id="stock-clear">초기화</button><button type="submit" class="add-button" id="stock-commit" disabled>재고 변경 확정</button></div>
                 </div>
-            </form>
+            </form></div>
 
-            <div class="product-tabs detail-tabs"><button type="button" data-detail-tab="inventory" aria-pressed="true">입출고 기록</button><button type="button" data-detail-tab="sales" aria-pressed="false">판매 기록</button></div><div id="detail-inventory-pane"><div class="inventory-history-header">
+            <div id="detail-sale-entry" hidden>            <form class="inventory-form" id="sales-form">
+<div class="stock-adjust sales-entry">
+<label for="sales-picker-trigger" hidden>판매 상품</label><select id="sales-product" required><option value="">상품 선택</option></select>
+<div id="sales-picker" hidden><button type="button" id="sales-picker-trigger" aria-haspopup="dialog" aria-expanded="false" aria-controls="sales-picker-dialog"><span id="sales-picker-label">상품을 선택하세요</span><span aria-hidden="true">⌄</span></button></div>
+<small id="sales-stock">상품을 선택하세요.</small>
+<div class="stock-adjust-head"><label for="sales-quantity">판매 수량</label><div class="stock-units" role="group" aria-label="판매 수량 단위"><button type="button" data-sales-unit="1" aria-pressed="true">×1</button><button type="button" data-sales-unit="10" aria-pressed="false">×10</button><button type="button" data-sales-unit="100" aria-pressed="false">×100</button></div></div>
+<div class="stock-adjust-row"><button type="button" id="sales-minus" aria-label="판매 수량 감소">−</button><input type="number" id="sales-quantity" min="1" step="1" value="1" required><button type="button" id="sales-plus" aria-label="판매 수량 증가">+</button></div>
+<label for="sales-price">판매 단가 (원)</label><input type="number" id="sales-price" min="0" step="any" required>
+<input type="text" id="sales-memo" maxlength="200" placeholder="메모 (선택 사항)" aria-label="판매 메모 (선택 사항)">
+</div><div class="sales-preview" aria-live="polite"><div><small>판매 후 재고</small><strong id="sales-remaining">—</strong></div><div><small>예상 판매 이익 (원가 기준)</small><strong id="sales-profit">—</strong></div><div class="sales-total-card"><small>총 판매 금액</small><strong id="sales-total">0원</strong></div><button type="submit" class="add-button" id="sales-commit" disabled>판매 등록 확정</button></div>
+</form></div></section><article id="item-analysis" class="dxai-panel"></article></div><div class="product-tabs detail-tabs"><button type="button" data-detail-tab="inventory" aria-pressed="true">입출고 기록</button><button type="button" data-detail-tab="sales" aria-pressed="false">판매 기록</button></div><div id="detail-inventory-pane"><div class="inventory-history-header">
                 <div class="panel-header">
                     <div>
                         <h3>입출고 기록</h3>
@@ -292,36 +390,40 @@
                     </thead>
                     <tbody id="inventory-history"></tbody>
                 </table>
-            </div></div><div id="detail-sales-pane" hidden><div class="inventory-history-header"><h3>상품별 판매 기록</h3></div><div class="table-wrap"><table><thead><tr><th>날짜</th><th>수량</th><th>판매 단가</th><th>매출</th></tr></thead><tbody id="detail-sales"></tbody></table></div></div>
+            </div></div><div id="detail-sales-pane" hidden><div class="inventory-history-header"><h3>상품별 판매·반품 기록</h3><p>판매 기록에서 반품·환불을 선택하세요.</p></div><div class="table-wrap"><table><thead><tr><th>날짜</th><th>수량</th><th>판매 단가</th><th>매출</th><th>관리</th></tr></thead><tbody id="detail-sales"></tbody></table></div></div>
         </section>
 
-        <section class="panel product-section" id="sales-section" hidden>
-            <div class="panel-header">
-                <div>
-                    <h3>판매 관리</h3>
-                    <p>판매 내역을 등록하고 확인합니다.</p>
-                </div>
+        <section id="sales-section" hidden>
+            <div class="salePageIntro suite">
+                <div><h2>새 판매 등록</h2><p>상품을 찾아 여러 판매를 한 번에 등록하세요.</p></div>
+                <button type="button" class="sxPrimary" data-tool="cart">＋ 판매 등록</button>
             </div>
-
-            <form class="inventory-form" id="sales-form">
-<div class="stock-adjust sales-entry">
-<label for="sales-product">판매 상품</label><select id="sales-product" required><option value="">상품 선택</option></select>
-<small id="sales-stock">상품을 선택하세요.</small>
-<div class="stock-adjust-head"><label for="sales-quantity">판매 수량</label><div class="stock-units" role="group" aria-label="판매 수량 단위"><button type="button" data-sales-unit="1" aria-pressed="true">×1</button><button type="button" data-sales-unit="10" aria-pressed="false">×10</button><button type="button" data-sales-unit="100" aria-pressed="false">×100</button></div></div>
-<div class="stock-adjust-row"><button type="button" id="sales-minus" aria-label="판매 수량 감소">−</button><input type="number" id="sales-quantity" min="1" step="1" value="1" required><button type="button" id="sales-plus" aria-label="판매 수량 증가">+</button></div>
-<label for="sales-price">판매 단가 (원)</label><input type="number" id="sales-price" min="0" step="any" required>
-<input type="text" id="sales-memo" maxlength="200" placeholder="메모 (선택 사항)" aria-label="판매 메모 (선택 사항)">
-</div><div class="sales-preview" aria-live="polite"><div><small>판매 후 재고</small><strong id="sales-remaining">—</strong></div><div><small>예상 판매 이익 (원가 기준)</small><strong id="sales-profit">—</strong></div><div class="sales-total-card"><small>총 판매 금액</small><strong id="sales-total">0원</strong></div><button type="submit" class="add-button" id="sales-commit" disabled>판매 등록 확정</button></div>
-</form>
-
-            <div class="panel-header">
-                <div>
-                    <h3>판매 기록</h3>
-                    <p>등록된 판매 내역입니다.</p>
-                </div>
+            <div class="salePageStats">
+                <article><span id="sale-revenue-title">오늘 순매출</span><strong id="sale-page-revenue">₩ 0</strong><small>선택일에 처리된 환불 반영</small></article>
+                <article><span id="sale-qty-title">오늘 판매량</span><strong id="sale-page-qty">0개</strong><small>환불 차감 전 판매 수량</small></article>
+                <article><span id="sale-refund-title">오늘 환불액</span><strong id="sale-page-refund">₩ 0</strong><small>환불 처리일 기준</small></article>
             </div>
-
-            <div class="table-wrap">
+            <div class="panel product-section salePageRecords">
+            <div class="panel-header salePageHead">
+                <div><h3>판매·반품 기록 <span id="sales-result-count" role="status"></span></h3><p class="sales-record-help">과거 판매 내역의 수정, 삭제, 반품을 관리하세요.</p></div>
+                <div class="salePageFilters"><input id="sale-history-find" type="search" placeholder="상품명 · 메모 검색" aria-label="판매 기록 검색"><input type="hidden" id="sale-history-period" value="today"><input type="hidden" id="sale-history-day" value="">
+                    <div class="sale-day-nav" role="group" aria-label="판매 기록 일별 이동">
+                        <button type="button" id="sale-day-prev" aria-label="이전 날짜" title="이전 날짜"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 6-6 6 6 6"/></svg></button>
+                        <button type="button" id="sale-day-today" title="오늘로 이동"><span id="sale-day-label">오늘</span></button>
+                        <button type="button" id="sale-day-next" aria-label="다음 날짜" title="다음 날짜" disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 6 6 6-6 6"/></svg></button>
+                    </div>
+                    <details id="sale-period-picker" class="sale-period-picker">
+                        <summary aria-label="판매 기록 조회 기간"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18"/></svg><span id="sale-period-label">오늘 판매</span><svg class="period-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary>
+                        <div class="sale-period-options" role="group" aria-label="조회 기간 선택">
+                            <button type="button" data-sale-range="today" aria-pressed="true">오늘 판매</button>
+                            <button type="button" data-sale-range="7" aria-pressed="false">최근 7일</button>
+                            <button type="button" data-sale-range="30" aria-pressed="false">최근 30일</button>
+                            <button type="button" data-sale-range="all" aria-pressed="false">전체 기간</button>
+                        </div>
+                    </details></div>
+            </div>
+            <button type="button" class="dx-link" id="all-sales-back" hidden>← 상품 목록</button>
+            <div class="table-wrap sales-record-scroll" tabindex="0" role="region" aria-label="판매·반품 기록 목록">
                 <table>
                     <thead>
                         <tr>
@@ -336,8 +438,61 @@
                     <tbody id="sales-history"></tbody>
                 </table>
             </div>
+            </div>
         </section>
 
+        <section id="ai-section" hidden aria-label="DAXEN AI">
+    <div class="dxai-hero">
+        <div class="dxai-hero-copy"><div class="dxai-brand"><span class="dxai-spark">✦</span> DAXEN AI <span class="dxai-preview">개발 미리보기</span></div>
+        <h2 id="dxai-title">오늘의 사업 브리핑</h2>
+        <p id="dxai-subtitle">판매와 재고 데이터를 분석해 중요한 정보를 정리했어요.</p>
+        <span id="dxai-date" class="dxai-date"></span></div>
+        <div class="bot" aria-hidden="true"></div>
+    </div>
+    <nav class="dxai-tabs" aria-label="AI 분석 메뉴">
+        <button type="button" data-ai-page="brief" aria-pressed="true"><span aria-hidden="true">✦</span>브리핑</button>
+        <button type="button" data-ai-page="questions" aria-pressed="false"><span aria-hidden="true">⌕</span>질문 검색</button>
+        <button type="button" data-ai-page="products" aria-pressed="false"><span aria-hidden="true">▦</span>상품 평가</button>
+        <button type="button" data-ai-page="personal" aria-pressed="false"><span aria-hidden="true">▤</span>나의 분석</button>
+        <button type="button" data-ai-page="growth" aria-pressed="false"><span aria-hidden="true">↗</span>성장 시뮬레이션</button>
+        <button type="button" data-ai-page="insights" aria-pressed="false"><span aria-hidden="true">◈</span>AI 인사이트</button>
+    </nav>
+    <div class="suite sxFlex sxTools"><button data-tool="strategy">사업 건강도 · 반품 분석</button><button data-tool="price">가격 시뮬레이션</button><button data-tool="launch">출시 회차 비교</button><button data-tool="report">실적 보고서</button></div><div id="dxai-error" class="dxai-empty" role="status" hidden></div>
+    <div id="dxai-body">
+      <div data-ai-pane="brief"><div id="ai-datebar" class="history-datebar" aria-label="조회 날짜"><div class="history-datecopy"><strong>조회 기준일</strong><small id="ai-datestatus" role="status"></small></div><div class="history-dateactions"><button type="button" id="ai-prev" aria-label="이전 날짜">‹</button><input type="date" id="ai-dateinput" aria-label="조회 날짜" min="1900-01-01"><button type="button" id="ai-next" aria-label="다음 날짜">›</button><button type="button" id="ai-today">오늘</button></div></div><div id="vKpi"></div><div id="brief-main"><div id="headline"></div>
+        <div class="dxai-section-head"><div><h3>핵심 지표</h3><p id="ai-metrics-note">최근 7일(오늘 제외) · 직전 7일 비교</p></div><button class="dxai-button" type="button" data-ai-config="brief">⚙ 지표 설정</button></div>
+        <div id="dxai-brief-metrics" class="dxai-metrics"></div>
+        <div class="dxai-overview-grid">
+          <article class="dxai-panel"><div class="dxai-section-head"><div><h3 id="trend-title">매출 추이</h3><p id="dxai-chart-caption">최근 7일 · 완료된 날짜</p></div><div class="dxai-segment" aria-label="그래프 기간"><button type="button" data-ai-chart-days="7" aria-pressed="true">7일</button><button type="button" data-ai-chart-days="30" aria-pressed="false">30일</button></div></div><div id="trend-keys" class="dxai-segment"></div><span id="dxaiProfitLegend" class="goldChartLegend" hidden>매출총이익</span><div class="dxai-chart-wrap"><canvas id="dxai-chart" role="img" aria-label="일별 매출 추이"></canvas></div><div id="dxai-chart-value" class="dxai-chart-value" aria-live="polite"></div></article>
+          <article class="dxai-panel" id="ai-brief-insight-panel"><div class="dxai-section-head"><div><h3><span class="dxai-blue">✦</span> AI 인사이트</h3><p id="ai-insight-note">지금 확인할 내용</p></div><button id="ai-insight-jump" class="dxai-text-button" type="button" data-ai-jump="insights">전체 보기 ›</button></div><div id="dxai-brief-insights" class="dxai-insight-list"></div></article>
+        </div>
+        </div><article class="dxai-panel" id="rating"><div class="dxai-section-head"><div><h3>상품별 매출 기여도</h3><p id="ai-share-note">오늘 순매출 · 어제 같은 시간 대비</p></div><button class="dxai-text-button" type="button" data-ai-jump="products">상품 평가 ›</button></div><div id="vShare"></div><details id="ai-grade-details"><summary>상품 평가 요약 · 최근 30일</summary><div id="ring-block"><div id="ring"></div><div id="dxai-grade-summary" class="dxai-grade-grid"></div></div></details><div id="leaders"></div></article><div id="quick-panels"></div>
+      </div>
+      <div data-ai-pane="questions" hidden>
+        <article class="dxai-panel"><div class="dxai-section-head"><div><h3>무엇이 궁금하세요?</h3><p>키워드로 질문을 찾고 선택하면 실제 기록을 분석해요.</p></div></div><label class="dxai-search"><span aria-hidden="true">⌕</span><input id="dxai-question-search" type="search" autocomplete="off" placeholder="예: 판매량, 마진율, 재고 회전률" aria-label="분석 질문 검색"></label><div id="dxai-question-filters" class="dxai-filters" aria-label="질문 분류"></div><div id="dxai-question-list" class="dxai-question-list"></div></article>
+        <article id="dxai-answer-panel" class="dxai-panel" hidden><div class="dxai-section-head"><h3><span class="dxai-blue">✦</span> 분석 결과</h3><button type="button" id="dxai-clear-answer" class="dxai-text-button">닫기 ×</button></div><div id="dxai-answer" aria-live="polite"></div></article>
+      </div>
+      <div data-ai-pane="products" hidden>
+        <article class="dxai-panel"><div class="dxai-section-head"><div><h3>상품별 평가</h3><p>판매 중인 상품의 30일 판매 실적과 마진을 비교합니다.</p></div></div><div id="dxai-product-filters" class="dxai-filters" aria-label="상품 평가 분류"></div><label class="dxai-search"><span aria-hidden="true">⌕</span><input id="dxai-product-search" type="search" placeholder="상품명 또는 SKU 검색" aria-label="상품명 검색"></label><div id="dxai-products" class="dxai-product-list"></div><details class="dxai-method"><summary>평가 기준 보기</summary><p>평가 가능한 상품의 30일 판매량 중앙값 이상이면 높은 판매량, 실현 매출총이익률 20% 이상이면 높은 마진으로 분류합니다. 상품별 기록 기간이 30일 미만이거나 원가가 누락되면 평가를 보류합니다. 30일 동안 판매가 없고 재고가 있다면 장기 미판매 점검 대상으로 표시합니다. 이 기준은 업종별로 다를 수 있습니다.</p></details></article>
+      </div>
+      <div data-ai-pane="personal" hidden>
+        <div class="dxai-section-head"><div><h3>나만의 분석 대시보드</h3><p>원하는 지표만 골라 확인하세요.</p></div><button class="dxai-button" type="button" data-ai-config="personal">⚙ 지표 편집</button></div>
+        <div id="dxai-personal-metrics" class="dxai-metrics"></div>
+        <article class="dxai-panel"><div class="dxai-section-head"><div><h3>매출 기여도</h3><p>전체 누적 매출 기준 · 판매 종료 포함</p></div></div><div id="dxai-contribution"></div></article>
+      </div>
+      <div data-ai-pane="growth" hidden>
+        <article class="dxai-panel"><div class="dxai-section-head"><div><h3>성장 시뮬레이션</h3><p>최근 30일 실적을 기준으로 가정한 시나리오입니다. 실제 성장 예측이 아닙니다.</p></div></div>
+          <div class="dxai-simulation-control"><label for="dxai-growth-input">판매 규모 배율 <strong id="dxai-growth-label">2배</strong></label><input id="dxai-growth-input" type="range" min="1" max="5" step="0.5" value="2"><div class="dxai-range-labels"><span>1배</span><span>3배</span><span>5배</span></div></div>
+          <div id="dxai-growth-result" class="dxai-metrics"></div>
+          <p class="dxai-note">상품 구성, 단가와 마진율이 유지된다는 가정입니다. 광고비·배송비·수수료·세금·고정비와 계절성은 반영되지 않습니다.</p>
+        </article>
+        <article class="dxai-panel"><div class="dxai-section-head"><div><h3>재입고 계획</h3><p>최근 30일 판매 속도를 이용한 단순 추정입니다.</p></div></div><div class="dxai-restock-options"><label>목표 판매 기간 (일)<input id="dxai-target-days" type="number" min="1" max="365" step="1" value="30"></label><label>입고 소요 기간 (일)<input id="dxai-lead-days" type="number" min="0" max="365" step="1" value="0"></label><label>안전재고 기간 (일)<input id="dxai-safety-days" type="number" min="0" max="365" step="1" value="0"></label><button class="dxai-button dxai-primary" type="button" id="dxai-restock-run">계산하기</button></div><div id="dxai-restock-result" class="dxai-product-list" aria-live="polite"></div></article>
+      </div>
+      <div data-ai-pane="insights" hidden><article class="dxai-panel"><div class="dxai-section-head"><div><h3>운영 인사이트</h3><p>재고 위험, 수요 변화, 마진을 기준으로 확인할 일을 제안합니다.</p></div></div><div id="dxai-all-insights" class="dxai-insight-list"></div></article></div>
+    </div>
+    <p class="dxai-disclaimer" id="dxai-disclaimer">규칙 기반 데이터 분석 · 생성형 AI가 아닙니다. 예상값과 추천은 참고용입니다. 매출총이익은 기록된 판매 원가 기준이며 순이익이 아닙니다.</p>
+    <dialog id="dxai-config-dialog" class="dxai-dialog"><form method="dialog" id="dxai-config-form"><div class="dxai-section-head"><h3 id="dxai-config-title">표시할 지표 선택</h3><button type="submit" value="cancel" class="dxai-text-button" aria-label="닫기">×</button></div><p class="dxai-note">선택 사항은 현재 브라우저에만 저장됩니다.</p><div id="dxai-config-options" class="dxai-config-options"></div><div class="dxai-dialog-actions"><button type="submit" value="cancel" class="dxai-button">취소</button><button type="submit" value="save" class="dxai-button dxai-primary">저장</button></div></form></dialog>
+        </section>
         <footer>
             © 2026 DAXEN. All rights reserved.
         </footer>
@@ -372,26 +527,13 @@
 <!-- 로그인 후 모드 선택 -->
 <div class="modal overlay-modal" id="mode-picker-modal" aria-hidden="true">
   <div class="modal-box wide-modal">
-    <div class="modal-header">
-      <div><p class="eyebrow">CHOOSE YOUR WORKSPACE</p><h2>DAXEN을 어떤 방식으로 사용하시겠습니까?</h2></div>
-      <button class="close-button" type="button" id="close-mode-picker" aria-label="닫기">×</button>
-    </div>
-    <p class="modal-intro">운영 형태에 맞는 모드를 살펴보세요. 현재 구독 상태에 따라 실제 사용 가능한 기능이 달라집니다.</p>
+    <div class="modal-header"><div><p class="eyebrow">DAXEN · PLANS</p><h2>비즈니스에 맞는 플랜을 선택하세요.</h2></div><button class="close-button" type="button" id="close-mode-picker" aria-label="닫기">×</button></div>
+    <p class="modal-intro">쇼핑몰 운영의 시작부터 성장까지.</p>
     <div class="mode-card-grid">
-      <article class="mode-card">
-        <span class="mode-kicker">FOR INDIVIDUAL SELLERS</span><h3>PRO</h3>
-        <p>개인 판매자와 소규모 온라인 쇼핑몰을 위한 고급 운영 환경.</p>
-        <ul><li>장기 매출 분석 및 성과 리포트</li><li>고급 상품·수익 분석</li><li>운영 자동화 및 맞춤 알림</li></ul>
-        <button type="button" class="outline-button mode-detail-button" data-mode="pro">PRO 자세히 보기</button>
-      </article>
-      <article class="mode-card featured-mode">
-        <span class="mode-kicker">FOR GROWING TEAMS</span><h3>BUSINESS</h3>
-        <p>팀과 사업체 단위로 여러 사용자가 함께 운영하는 환경.</p>
-        <ul><li>팀원 초대 및 역할별 권한</li><li>사업체 단위 데이터 공유</li><li>통합 운영 및 성과 관리</li></ul>
-        <button type="button" class="primary-button mode-detail-button" data-mode="business">BUSINESS 자세히 보기</button>
-      </article>
-    </div>
-    <div class="mode-footer"><span class="muted-note">PRO·BUSINESS 구독 및 결제 기능은 별도 연결 전까지 활성화되지 않습니다.</span><button type="button" class="text-button" id="continue-free">FREE로 계속 사용</button></div>
+      <article class="mode-card featured-mode"><span class="mode-kicker">현재 이용 가능</span><h3>FREE</h3><p>간편한 쇼핑몰 관리</p><ul><li>상품 관리</li><li>재고 관리</li><li>판매 관리</li><li>기본 매출 분석</li></ul><button type="button" class="primary-button" id="continue-free">시작하기</button></article>
+      <article class="mode-card"><span class="mode-kicker">개발 예정</span><h3>PRO</h3><p>효율적인 운영 자동화</p><ul><li>쇼핑몰 연동</li><li>자동 재고 관리</li><li>상품별 상세 그래프</li><li>재고 부족 알림</li></ul><button type="button" class="outline-button" disabled>출시 준비 중</button></article>
+      <article class="mode-card"><span class="mode-kicker">개발 예정</span><h3>BUSINESS</h3><p>데이터 기반 비즈니스 성장</p><ul><li>전문 AI 분석</li><li>수요 예측</li><li>재입고 전략</li><li>상품별 심층 분석</li></ul><button type="button" class="outline-button" disabled>출시 준비 중</button></article>
+    </div><p class="mode-footer muted-note">PRO 및 BUSINESS 기능은 개발 예정이며 현재 결제할 수 없습니다.</p>
   </div>
 </div>
 
@@ -410,8 +552,8 @@
 <div class="modal overlay-modal" id="settings-modal" aria-hidden="true">
   <div class="modal-box settings-modal-box">
     <div class="modal-header"><div><p class="eyebrow">ACCOUNT & DATA</p><h2>계정 설정</h2></div><button class="close-button" type="button" id="close-settings">×</button></div>
-    <div class="settings-section"><h3>계정</h3><p id="settings-email" class="settings-email">로그인 정보</p><div class="settings-row"><div><strong>사용 모드</strong><small id="settings-mode-label">FREE</small></div><button type="button" class="outline-button" id="change-mode">모드 변경</button></div></div>
-    <div class="settings-section"><h3>데이터 내보내기</h3><p>상품, 재고, 판매 데이터를 파일로 저장합니다.</p><div class="settings-actions"><button type="button" class="outline-button" id="export-csv">CSV 전체 내보내기</button><button type="button" class="primary-button" id="export-excel">Excel 전체 내보내기</button></div></div>
+    <div id="pref-tabs"></div><div id="pref-views"><div class="settings-section"><h3>계정 정보</h3><p id="settings-email" class="settings-email">로그인 정보</p></div><div class="settings-section"><h3>구독 및 요금제</h3><div class="settings-row"><div><strong>현재 플랜</strong><small id="settings-mode-label">FREE</small></div><button type="button" class="outline-button" id="change-mode">플랜 변경</button></div></div>
+    <div class="settings-section"><h3>데이터 내보내기</h3><p>직접 기록한 상품과 판매 내역을 내보냅니다. 자동 주문은 쇼핑몰에서 따로 관리합니다.</p><div class="settings-actions"><button type="button" class="outline-button" id="export-csv">CSV 전체 내보내기</button><button type="button" class="primary-button" id="export-excel">Excel 전체 내보내기</button><button type="button" class="outline-button" id="sxBackup">옵션 · 운영 기록 포함 JSON 저장</button></div></div>
     <div class="settings-section"><h3>비밀번호 변경</h3><form id="change-password-form" class="settings-form"><label for="new-password">새 비밀번호</label><input type="password" id="new-password" minlength="12" autocomplete="new-password" required placeholder="12자 이상"><label for="confirm-new-password">새 비밀번호 확인</label><input type="password" id="confirm-new-password" minlength="12" autocomplete="new-password" required placeholder="새 비밀번호 다시 입력"><button type="submit" class="outline-button">비밀번호 변경</button></form></div>
 <div class="settings-section">
     <h3>화면 테마</h3>
@@ -426,10 +568,10 @@
         <select id="theme-select" class="theme-select">
             <option value="light">라이트 모드</option>
             <option value="dark">다크 모드</option>
-        </select>
+        </select><div class="theme-cards" role="group" aria-label="화면 테마"><button type="button" data-theme-choice="light" aria-pressed="false"><span class="theme-mini light"><i></i><b></b><em></em><em></em><em></em></span><strong>라이트 모드</strong><small>밝고 선명한 화면</small></button><button type="button" data-theme-choice="dark" aria-pressed="false"><span class="theme-mini dark"><i></i><b></b><em></em><em></em><em></em></span><strong>다크 모드</strong><small>어두운 네이비 화면</small></button></div>
     </div>
 </div>
-    <div class="settings-section danger-zone"><h3>계정 삭제</h3><p>계정 삭제 시 계정과 연결된 DAXEN 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><button type="button" class="danger-button" id="delete-account">계정 삭제</button></div>
+    <div class="settings-section"><h3>재고 알림</h3><form id="limit-form"><label><input type="checkbox" id="notify"> 알림 배지 표시</label><label>재고 부족 기준 (개)<input id="limit" type="number" required min="0" max="999999" step="1"></label><button class="primary-button">저장</button><p>이 브라우저에 저장됩니다. 품절 상품은 항상 목록에 표시됩니다.</p></form></div><div class="settings-section settings-session"><h3>세션 관리</h3><p>현재 사용 중인 세션을 종료합니다.</p><button type="button" class="logout-button" id="logout-button">로그아웃</button></div><div class="settings-section danger-zone"><h3>계정 삭제</h3><p>계정 삭제 시 계정과 연결된 DAXEN 데이터가 삭제됩니다. 이 작업은 되돌릴 수 없습니다.</p><button type="button" class="danger-button" id="delete-account">계정 삭제</button></div></div>
   </div>
 </div>
 
@@ -440,12 +582,45 @@
   </div>
 </div>
 
+
+
+
+<dialog id="return-dialog" class="dx-form-dialog" aria-labelledby="return-title">
+<form id="return-form">
+<h2 id="return-title">반품·환불 등록</h2>
+<p id="return-product"></p><p id="return-remaining" class="return-note"></p>
+<label for="return-qty">반품 수량<input id="return-qty" type="number" min="1" step="1" required></label>
+<label for="return-refund">환불 금액 (원)<input id="return-refund" type="number" min="0" step="any" required></label>
+<fieldset><legend>반품 상품 상태</legend><label><input type="radio" name="return-condition" value="normal" checked> 정상 · 판매 가능 재고 복구</label><label><input type="radio" name="return-condition" value="defective"> 불량 · 재고 미복구</label></fieldset>
+<label for="return-memo">메모 (선택 사항)<input id="return-memo" type="text" maxlength="200" placeholder="반품 사유 등"></label>
+<div id="return-preview" aria-live="polite"></div><p id="return-error" role="alert"></p>
+<p class="return-note">DAXEN의 재고·매출 기록만 변경합니다. 실제 결제 환불은 쇼핑몰에서 처리하세요.</p>
+<div class="dx-confirm-actions"><button type="button" id="return-cancel">취소</button><button type="submit" id="return-commit">반품 등록</button></div>
+</form></dialog>
+<dialog id="view17" class="suite" aria-labelledby="viewTitle">
+<div class="sxFlex"><h2 id="viewTitle"></h2><button type="button" id="viewClose">닫기</button></div>
+<div id="viewBody"></div></dialog>
+<dialog id="catalog-register" class="suite" aria-labelledby="catalog-register-title">
+    <div class="sxFlex"><h2 id="catalog-register-title">상품 등록</h2><button type="button" id="catalog-register-close">닫기</button></div>
+    <div class="catalog-kind"><span class="catalog-kind-active">단품 등록</span><button type="button" data-tool="variants" id="catalog-option-register">색상·사이즈 옵션 등록 →</button></div>
+    <form id="catalog-single-form">
+        <label>상품명<input id="catalog-name" placeholder="예) 베이직 오버핏 후드티" required autocomplete="off" autofocus></label>
+        <div class="catalog-fields"><label>판매 가격 (원)<input type="number" id="catalog-price" min="0" step="any" required placeholder="0"></label><label>원가 (원)<input type="number" id="catalog-cost" min="0" step="any" required placeholder="0"></label></div>
+        <label>초기 재고 (개)<input type="number" id="catalog-stock" min="0" step="1" required value="0"></label>
+        <div class="catalog-profit-preview"><span>예상 이익 (전체 재고)</span><strong id="catalog-register-profit">—</strong></div>
+        <button class="sxPrimary" type="submit" id="catalog-register-submit">상품 등록</button>
+    </form>
+</dialog>
+<dialog id="sxDialog" class="suite"><div class="sxFlex"><h2 id="sxHeading"></h2><button id="sxClose" type="button">닫기</button></div><div id="sxContent"></div><p role="alert" id="sxError"></p></dialog><script src="analytics.js?v=history1"></script>
+<script src="motion.js?v=5"></script>
+<script src="auth-motion.js?v=1"></script>
+<script src="shop.js?v=1"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-<script src="script.js"></script>
+<script src="script.js?v=release16"></script>
 <dialog id="dx-fields" class="dx-form-dialog" aria-labelledby="dx-fields-title"><form method="dialog"><h2 id="dx-fields-title"></h2><p id="dx-fields-message"></p><div id="dx-fields-inputs"></div><div class="dx-confirm-actions"><button value="cancel" formnovalidate>취소</button><button id="dx-fields-ok" value="ok">수정 저장</button></div></form></dialog>
 <dialog id="dx-notice" class="dx-form-dialog" aria-labelledby="dx-notice-message"><form method="dialog"><h2>안내</h2><p id="dx-notice-message"></p><div class="dx-confirm-actions"><button value="ok">확인</button></div></form></dialog>
 <dialog id="dx-confirm" aria-labelledby="dx-confirm-title" aria-describedby="dx-confirm-message"><form method="dialog"><h2 id="dx-confirm-title">작업 확인</h2><p id="dx-confirm-message"></p><div class="dx-confirm-actions"><button value="cancel" autofocus>취소</button><button id="dx-confirm-ok" value="ok">확인</button></div></form></dialog>
+<dialog id="sales-picker-dialog" aria-labelledby="sales-picker-title"><div class="sales-picker-head"><h2 id="sales-picker-title">판매 상품 선택</h2><button type="button" id="sales-picker-close" aria-label="닫기">×</button></div><input type="search" id="sales-picker-search" placeholder="상품명 검색..." aria-label="상품명 검색" autocomplete="off"><div id="sales-picker-results" role="group" aria-label="판매 중 상품"></div><p id="sales-picker-empty" role="status" hidden></p></dialog>
 </body>
 </html>

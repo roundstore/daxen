@@ -1,0 +1,106 @@
+/* Motion is purely presentational; no loading or data dependencies. */
+#dx-motion-intro{position:fixed;inset:0;z-index:99999;display:grid;place-content:center;background:#0b1321;color:white;pointer-events:none;animation:dx-intro-out 2100ms ease both}
+.dx-intro-lockup{display:flex;align-items:center;gap:14px;letter-spacing:.09em;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:clamp(26px,5vw,42px);font-weight:800}
+.dx-intro-lockup svg{width:68px;height:68px;overflow:visible}
+.dx-intro-lockup span{animation:dx-word-in 780ms 670ms cubic-bezier(.2,.75,.25,1) both}
+.dx-logo-top{animation:dx-top-in 770ms cubic-bezier(.18,.75,.24,1) both}
+.dx-logo-bottom{animation:dx-bottom-in 770ms cubic-bezier(.18,.75,.24,1) both}
+.dx-logo-blue{animation:dx-blue-in 650ms 130ms cubic-bezier(.18,.75,.24,1) both}
+@keyframes dx-top-in{from{opacity:0;transform:translate(36px,-55px)}to{opacity:1;transform:none}}
+@keyframes dx-bottom-in{from{opacity:0;transform:translate(36px,55px)}to{opacity:1;transform:none}}
+@keyframes dx-blue-in{from{opacity:0;transform:translate(-60px,0)}to{opacity:1;transform:none}}
+@keyframes dx-word-in{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
+@keyframes dx-intro-in{from{opacity:0;transform:translateY(7px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes dx-intro-out{0%,78%{opacity:1}100%{opacity:0}}
+.dx-counting{position:relative;color:transparent!important}
+.dx-counting::after{content:attr(data-dx-count) / "";position:absolute;inset:0;color:var(--dx-count-ink);pointer-events:none;white-space:nowrap;font:inherit;text-align:inherit}
+/* Auth preview: a full-screen composition with ambient logistics motion. */
+.auth-preview-shell{margin:0;min-height:100vh;min-height:100svh;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:22px 20px 26px;background:#0d121d;color:#f4f6fa;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;isolation:isolate}
+.auth-preview-shell *{box-sizing:border-box}
+.auth-ambient{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,#18233a 0%,transparent 62%),linear-gradient(145deg,#101725,#0c111a 65%)}
+.auth-ambient::before,.auth-ambient::after{content:"";position:absolute;inset:auto;width:min(86vw,780px);aspect-ratio:1;border-radius:50%;filter:blur(95px);opacity:.34;will-change:transform}
+.auth-ambient::before{background:#355f9c;left:-28%;top:-45%;animation:dx-auth-drift 13s ease-in-out infinite alternate}
+.auth-ambient::after{background:#635789;right:-30%;bottom:-56%;opacity:.22;animation:dx-auth-drift 17s ease-in-out infinite alternate-reverse}
+@keyframes dx-auth-drift{to{transform:translate(20vw,13vh) scale(1.1)}}
+.auth-preview-shell .auth-card{width:min(100%,410px);display:flex;flex-direction:column;align-items:stretch;gap:0;padding:0;min-width:0}
+.auth-preview-shell .auth-brand{display:flex;align-items:center;justify-content:center;gap:11px;margin:0 auto 0;color:#f8fafc;font-size:24px;font-weight:780;letter-spacing:.065em;animation:dx-intro-in 650ms cubic-bezier(.2,.75,.25,1) both}
+.auth-preview-shell .auth-brand svg{width:40px;height:40px}
+.auth-preview-shell .login-side{padding:0 8px;background:transparent;border:0;box-shadow:none;min-width:0}
+.auth-preview-shell h1{font-size:30px;font-weight:720;letter-spacing:-.045em;margin:0 0 7px;text-align:center}
+.auth-preview-shell .auth-description{font-size:14px;color:#aab5c7;line-height:1.55;margin:0 0 16px;text-align:center}
+.auth-preview-shell .auth-tabs{display:flex;gap:4px;background:#101621;border-radius:12px;padding:4px;margin:0 0 18px}
+.auth-preview-shell button,.auth-preview-shell a{font:inherit;cursor:pointer}
+.auth-preview-shell button{border:0;border-radius:9px}
+.auth-preview-shell .auth-tab{flex:1;padding:10px 8px;color:#9eabbd;background:transparent;font-size:14px;font-weight:600;transition:background .18s,color .18s}
+.auth-preview-shell .auth-tab[aria-selected="true"]{background:#2a3547;color:#f7f9fd;box-shadow:0 2px 6px #0002}
+.auth-preview-shell .auth-tab:hover{color:#fff}
+.auth-preview-shell .auth-form{display:flex;flex-direction:column;gap:8px}
+.auth-preview-shell .auth-form label{font-size:13px;font-weight:600;color:#cdd6e4;margin-top:8px}
+.auth-preview-shell .auth-form input{font:inherit;width:100%;height:49px;padding:0 14px;border:1px solid #364253;border-radius:11px;background:#111824;color:#e1e7ef;outline:none}
+.auth-preview-shell .auth-form input:focus{border-color:#7a9abf;box-shadow:0 0 0 3px #789fc522}
+.auth-preview-shell .auth-form input[readonly]{cursor:default}
+.auth-preview-shell .confirm-field{display:grid;gap:8px}
+.auth-preview-shell .confirm-field[hidden]{display:none}
+.auth-preview-shell .field-hint{font-size:12px;color:#9daac0;line-height:1.5}
+.auth-preview-shell .auth-primary{min-height:50px;padding:13px 16px;background:#4878db;color:#fff;font-weight:700;border-radius:11px;margin-top:18px;transition:background .18s,transform .18s;box-shadow:0 6px 22px #1b438333}
+.auth-preview-shell .auth-primary:hover{background:#5686e8}
+.auth-preview-shell .auth-primary:active{transform:scale(.985)}
+.auth-preview-shell .auth-footnote{font-size:12px;color:#9ba8bb;line-height:1.6;text-align:center;margin:13px 0 0}
+.auth-preview-shell .preview-link{display:block;text-align:center;color:#b3c4e1;font-size:13px;text-decoration:none;text-underline-offset:4px;margin:9px 0 0}
+.auth-preview-shell .preview-link:hover{text-decoration:underline}
+.auth-preview-shell :focus-visible{outline:2px solid #a3bdf2;outline-offset:3px}
+/* The illustration is independent of the form, so it can fill the viewport without a wide login card. */
+.auth-top{flex:none}
+.auth-scene{position:relative;width:min(100%,760px);flex:none;display:flex;justify-content:center;margin:0 auto 0}
+.auth-art{display:block;width:100%;height:auto;max-height:clamp(180px,32vh,340px);overflow:visible}
+.auth-motion-toggle{position:absolute;right:4%;bottom:9%;width:34px;height:34px;display:grid;place-items:center;background:#182537b3;border:1px solid #61769b55!important;color:#b3c4e1;font-size:15px!important}
+.auth-motion-toggle[hidden]{display:none}
+.auth-motion-toggle:hover{background:#2d3b55}
+.auth-art .floating{animation:dx-parcel-float 5.4s ease-in-out infinite}
+.auth-art .f2{animation-duration:6.3s;animation-delay:-1.7s}
+.auth-art .f3{animation-duration:5.8s;animation-delay:-3.2s}
+.auth-art .flowline{stroke-dasharray:6 9;animation:dx-route-flow 4s linear infinite}
+.auth-art .flowline-alt{animation-duration:5s;animation-direction:reverse}
+.auth-art .bars rect{transform-box:fill-box;transform-origin:50% 100%;animation:dx-bar-pulse 4.5s ease-in-out infinite}
+.auth-art .bars rect:nth-child(2){animation-delay:-1.2s}
+.auth-art .bars rect:nth-child(3){animation-delay:-2.4s}
+.auth-art .bars rect:nth-child(4){animation-delay:-3.2s}
+.auth-art .spark{animation:dx-spark 4s ease-in-out infinite}
+.auth-art .spark-alt{animation-delay:-2s}
+@keyframes dx-parcel-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes dx-route-flow{to{stroke-dashoffset:-60}}
+@keyframes dx-bar-pulse{0%,100%{transform:scaleY(.85)}50%{transform:scaleY(1)}}
+@keyframes dx-spark{0%,100%{opacity:.4}50%{opacity:1}}
+.auth-preview-shell.motion-paused .auth-art *,.auth-preview-shell.motion-paused .auth-ambient::before,.auth-preview-shell.motion-paused .auth-ambient::after{animation-play-state:paused}
+@media(max-width:480px){.auth-preview-shell{padding:20px 18px 26px}.auth-preview-shell .auth-brand{font-size:22px}.auth-preview-shell .auth-brand svg{width:34px;height:34px}.auth-preview-shell .login-side{padding:0}.auth-preview-shell h1{font-size:27px}.auth-art{max-height:205px}.auth-motion-toggle{right:0;bottom:5%}}
+@media(prefers-reduced-motion:reduce){#dx-motion-intro{display:none!important}.auth-preview-shell *, .auth-preview-shell *::before,.auth-preview-shell *::after{animation:none!important;transition:none!important}.dx-counting{color:var(--dx-count-ink)!important}.dx-counting::after{display:none}}
+
+/* Unified entry: isolated from the legacy account UI and the dashboard theme. */
+body.dx-entry-active #main-app{display:none!important}
+#dxEntry[hidden],#dxEntry [hidden]{display:none!important}
+#dxEntry{position:relative;width:100%;min-height:100svh;max-width:none;overflow:hidden;color:#f4f6fa;padding:18px 20px 24px;gap:0}
+#dxEntry .auth-brand{font-size:24px;letter-spacing:.035em;gap:9px;line-height:1;justify-content:center}
+#dxEntry .auth-brand svg{width:36px;height:36px}
+#dxEntry .auth-scene{max-width:720px}
+#dxEntry .auth-art{max-height:clamp(145px,27vh,280px)}
+#dxEntry .dxEntryCard{width:min(100%,420px);max-width:420px;margin:0;background:transparent!important;border:none!important;border-radius:0;box-shadow:none!important;display:flex;padding:0;color:#f4f6fa}
+#dxEntry .login-side{width:100%;padding:0 8px;margin:0;background:none;border:none;box-shadow:none}
+#dxEntry .auth-description{display:block;margin:0 0 12px;color:#aab5c7}
+#dxEntry h1{color:#f4f6fa;margin:0 0 5px;font-size:27px}
+#dxEntry .auth-tabs{margin:0 0 13px}
+#dxEntry #shopForm{display:grid;grid-template-columns:minmax(0,1fr);gap:9px;background:transparent;border:none;padding:0;margin:0}
+#dxEntry #shopForm label{display:grid;gap:5px;font-size:12px;color:#cdd6e4;font-weight:600}
+#dxEntry #shopForm :is(input,select){font:inherit;width:100%;min-width:0;min-height:41px;height:41px;padding:0 12px;border:1px solid #39485d;border-radius:9px;background:#111824;color:#f4f6fa;color-scheme:dark}
+#dxEntry #shopFormHint{font-size:11px;color:#abb7cb;margin:0;line-height:1.4}
+#dxEntry #shopLogin{width:100%;min-height:45px;background:#4878db;color:#fff;font-weight:700;margin:0;border-radius:9px;padding:10px;border:0}
+#dxEntry #shopLogin:disabled,#dxEntry button:disabled{opacity:.55;cursor:default}
+#dxEntry #shopMsg{color:#f5b779;font-size:13px;line-height:1.5;margin-top:8px}
+#dxEntry .dxEntryGuest{background:transparent;border:1px solid #39485d;border-radius:9px;color:#cdd6e4;width:100%;min-height:42px;margin:12px 0 0;padding:8px;font-size:13px;font-weight:650}
+#dxEntry .dxEntryGuest:hover{background:#1d2b40}
+#dxEntry .auth-footnote{margin:9px 0 0;color:#a0aec3}
+#dxEntry .auth-form input{height:41px}
+#dxEntry .auth-form label{margin-top:3px}
+#dxEntry .auth-form{gap:6px}
+#dxEntry .auth-motion-toggle{color:#b3c4e1}
+@media(max-width:480px){#dxEntry{padding:12px 16px 20px}#dxEntry .auth-art{max-height:155px}#dxEntry .login-side{padding:0}#dxEntry .auth-brand svg{width:32px;height:32px}}
+@media(max-height:760px) and (min-width:481px){#dxEntry .auth-art{max-height:175px}}
