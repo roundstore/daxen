@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="motion.css?v=release1">
     <link rel="stylesheet" href="release.css?v=21">
     <link rel="stylesheet" href="redesign.css?v=1">
-    <link rel="stylesheet" href="premium.css?v=7">
+    <link rel="stylesheet" href="premium.css?v=8">
 </head>
 <body><svg class="dx-logo-defs" width="0" height="0" aria-hidden="true"><defs><clipPath id="dx-logo-cut" clipPathUnits="objectBoundingBox"><path d="M.295 .208 L.52 .208 C.68 .208 .807 .337 .807 .5 C.807 .66 .69 .792 .515 .792 L.237 .792 Q.215 .792 .229 .767 L.294 .652 Q.305 .634 .332 .632 L.51 .632 C.58 .632 .634 .575 .634 .501 C.634 .426 .58 .363 .51 .363 L.248 .363 Q.222 .362 .231 .341 L.278 .224 Q.285 .208 .295 .208 Z M.224 .411 L.372 .411 Q.391 .411 .391 .433 L.391 .573 Q.391 .593 .369 .593 L.224 .593 Q.205 .593 .205 .573 L.205 .433 Q.205 .411 .224 .411 Z"/></clipPath></defs></svg>
 <section class="auth-screen auth-preview-shell" id="auth-screen" aria-labelledby="auth-title"><div class="auth-ambient" aria-hidden="true"></div>
@@ -221,8 +221,8 @@
 
             <div id="lifetime-summary" class="lifetime-summary"><span><span id="dash-lifetime-label">전체 누적 매출</span> <b id="lifetime-revenue">0원</b></span><span><span id="dash-lifetime-profit-label">전체 누적 매출총이익</span> <b id="lifetime-profit">0원</b></span></div>
             <div class="suite" id="dxOverview">
-<div class="sxFlex"><div><h3>판매 분석</h3><small id="dash-chart-note">오늘 포함 · 환불일 기준 순매출</small></div><div class="sxFlex"><select id="sxMetric" aria-label="추이 지표"><option value="revenue">매출</option><option value="profit">매출총이익</option><option value="quantity">판매량</option></select><select id="sxChartMode" aria-label="그래프 표시 방식"><option value="cumulative" selected>기간 누적</option><option value="bar">구간별 막대</option><option value="line">구간별 추이</option></select><select id="sxDays" aria-label="조회 기간"><option value="1">오늘</option><option value="7" selected>최근 7일</option><option value="30">최근 30일</option><option value="90">최근 90일</option><option value="12">최근 12개월</option></select></div></div>
-<div class="sxCharts"><article><div class="sxFlex"><h3 id="sxTitle"></h3><button id="expandTrend">상세 분석 ↗</button></div><strong id="sxTotal"></strong><div class="trend-options"><span id="sxTrendLegend"></span><span id="sxProfitLegend" class="goldChartLegend" hidden>매출총이익</span><label id="sxOverlayWrap" hidden><input id="sxOverlay" type="checkbox" checked> 매출총이익 함께 보기</label></div><div id="sxGraph"></div><small id="sxHint" aria-live="polite"></small></article>
+<div class="sxFlex"><div><h3>판매 분석</h3><small id="dash-chart-note">오늘 포함 · 환불일 기준 순매출</small></div><div class="sxFlex"><select id="sxMetric" aria-label="추이 지표"><option value="revenue">매출</option><option value="profit">매출총이익</option><option value="quantity">판매량</option></select><select id="sxChartMode" aria-label="그래프 표시 방식"><option value="cumulative" selected>기간 누적</option><option value="line">구간별 선</option><option value="bar">구간별 막대</option></select><select id="sxDays" aria-label="조회 기간"><option value="1">오늘</option><option value="7">최근 7일</option><option value="30" selected>최근 30일</option><option value="90">최근 90일</option><option value="12">최근 12개월</option></select></div></div>
+<div class="sxCharts"><article><div class="sxFlex"><h3 id="sxTitle"></h3><button id="expandTrend">상세 분석 ↗</button></div><small id="sxTotalLabel" class="dx-chart-total-label"></small><strong id="sxTotal"></strong><div class="trend-options"><span id="sxTrendLegend"></span><span id="sxProfitLegend" class="goldChartLegend" hidden>매출총이익</span><label id="sxOverlayWrap" hidden><input id="sxOverlay" type="checkbox" checked> 매출총이익 함께 보기</label></div><div id="sxGraph"></div><small id="sxHint" aria-live="polite"></small></article>
 <article><div class="sxFlex"><h3>상품별 매출 기여도</h3><button id="expandShare">순위 보기 ↗</button></div><small id="sxShareBasis">순매출 비중 · 직전 동일 길이 기간 대비</small><div id="sxShare"></div></article></div>
 <details id="sxCompareDetails" hidden><summary>기간별 매출 비교</summary><div id="sxCompare"></div></details><div id="sxPriority" hidden></div></div>
 <div class="dx-dashboard-actions">
@@ -606,7 +606,7 @@
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <script src="redesign.js?v=3"></script>
 <script src="batch-ux.js?v=1"></script>
-<script src="script.js?v=release21"></script>
+<script src="script.js?v=release22"></script>
 <dialog id="dx-fields" class="dx-form-dialog" aria-labelledby="dx-fields-title"><form method="dialog"><h2 id="dx-fields-title"></h2><p id="dx-fields-message"></p><div id="dx-fields-inputs"></div><div class="dx-confirm-actions"><button value="cancel" formnovalidate>취소</button><button id="dx-fields-ok" value="ok">수정 저장</button></div></form></dialog>
 <dialog id="dx-notice" class="dx-form-dialog" aria-labelledby="dx-notice-message"><form method="dialog"><h2>안내</h2><p id="dx-notice-message"></p><div class="dx-confirm-actions"><button value="ok">확인</button></div></form></dialog>
 <dialog id="dx-confirm" aria-labelledby="dx-confirm-title" aria-describedby="dx-confirm-message"><form method="dialog"><h2 id="dx-confirm-title">작업 확인</h2><p id="dx-confirm-message"></p><div class="dx-confirm-actions"><button value="cancel" autofocus>취소</button><button id="dx-confirm-ok" value="ok">확인</button></div></form></dialog>

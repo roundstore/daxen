@@ -75,7 +75,8 @@
 #main-app #dashboard-section .stat-card #open-product-list{border-color:var(--dx-card-line);background:var(--dx-surface);color:var(--dx-blue)}
 #main-app #dashboard-section .sxCharts{gap:15px}
 #main-app #dashboard-section .sxCharts>article{background:var(--dx-card)!important;border:1px solid var(--dx-card-line)!important;border-radius:17px;box-shadow:var(--dx-shadow);padding:18px}
-#main-app #dashboard-section #sxTotal{font-size:clamp(23px,2.2vw,34px);font-weight:850;letter-spacing:-.05em}
+#main-app #dashboard-section .dx-chart-total-label{display:block;color:var(--dx-muted);font-size:12px;margin-top:10px;font-variant-numeric:tabular-nums}
+#main-app #dashboard-section #sxTotal{font-size:clamp(23px,2.2vw,34px);font-weight:850;letter-spacing:-.05em;margin:4px 0 9px}
 #main-app #dashboard-section .sxCharts h3,#main-app #ai-section h3,#main-app #product-section h3,#main-app #sales-section h3{color:var(--dx-ink);font-weight:800;letter-spacing:-.035em}
 #main-app #dashboard-section .sxCharts button,#main-app .dx-work-card header button{color:var(--dx-blue);font-weight:700;border:1px solid var(--dx-card-line);border-radius:9px;background:var(--dx-surface);padding:7px 10px}
 #main-app #product-section .product-tabs button[data-filter],#main-app #product-section .product-tabs button[data-filter=archived]:hover{color:var(--dx-muted);background:var(--dx-surface);border:1px solid var(--dx-card-line);box-shadow:none}

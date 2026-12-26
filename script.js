@@ -3498,13 +3498,16 @@ function savePrefs(){
 }
 function loadPreferences(){
     if($("return-dialog").open)$("return-dialog").close();
-    prefs={limit:5,notify:true,read:[],notices:[],noticeActive:[],fold:false,started:products.length>0||salesHistory.length>0};
+    prefs={limit:5,notify:true,read:[],notices:[],noticeActive:[],fold:false,started:products.length>0||salesHistory.length>0,chartDays:'30',chartMode:'cumulative',chartMetric:'revenue',chartOverlay:true};
     try{const v=JSON.parse((storageMode==='cloud'?localStorage:sessionStorage).getItem(prefKey())||'{}');
         if(Number.isInteger(v.limit)&&v.limit>=0&&v.limit<=999999)prefs.limit=v.limit;
         if(Array.isArray(v.read))prefs.read=v.read.filter(k=>typeof k==='string');
         if(Array.isArray(v.notices))prefs.notices=v.notices.filter(r=>r&&typeof r.key==='string'&&typeof r.productId==='string'&&typeof r.name==='string'&&typeof r.msg==='string'&&['품절','재고 부족','안내'].includes(r.type)&&Number.isFinite(r.at)&&typeof r.read==='boolean');
         if(Array.isArray(v.noticeActive))prefs.noticeActive=v.noticeActive.filter(k=>typeof k==='string');
-        for(const k of ['notify','fold','started'])if(typeof v[k]==='boolean')prefs[k]=v[k];
+        for(const k of ['notify','fold','started','chartOverlay'])if(typeof v[k]==='boolean')prefs[k]=v[k];
+        if(['1','7','30','90','12'].includes(v.chartDays))prefs.chartDays=v.chartDays;
+        if(['cumulative','line','bar'].includes(v.chartMode))prefs.chartMode=v.chartMode;
+        if(['revenue','profit','quantity'].includes(v.chartMetric))prefs.chartMetric=v.chartMetric;
     }catch{}
     inboxFilter='전체';window.DaxenDesign?.resetFilter();productFilter='active';$('product-search').value='';$('finder').value='';$('limit').value=prefs.limit;$('notify').checked=prefs.notify;
     $('matches').replaceChildren();$('item-analysis').replaceChildren();closeFloats();applyFold();selectPref(0);
@@ -3943,7 +3946,7 @@ const suite=(()=>{
   book={goals:{},expenses:[],suppliers:[],orders:[],runs:[]};
   try{Object.assign(book,JSON.parse(db().getItem(owner)||'{}'))}catch{book=null}
   el('sxFamily').replaceChildren();el('sxDev').hidden=!dev;el('sxPlan').selectedIndex=2;
-  el('sxMetric').value='revenue';el('sxDays').value='7';if(el('sxChartMode'))el('sxChartMode').value='cumulative';el('sxOverlay').checked=true;el('sale-history-find').value='';el('sale-history-period').value='today';el('sale-history-day').value='';el('sale-period-picker').open=false;access();
+  el('sxMetric').value=prefs.chartMetric||'revenue';el('sxDays').value=prefs.chartDays||'30';if(el('sxChartMode'))el('sxChartMode').value=prefs.chartMode||'cumulative';el('sxOverlay').checked=prefs.chartOverlay!==false;el('sale-history-find').value='';el('sale-history-period').value='today';el('sale-history-day').value='';el('sale-period-picker').open=false;access();
  }
  function access(){
   level=dev?el('sxPlan').selectedIndex:Math.max(0,plans.indexOf(subscriptionPlan));
@@ -3988,14 +3991,16 @@ const suite=(()=>{
   const missing=metric==='profit'&&rows.some(x=>x.profit==null),canOverlay=level>0&&metric==='revenue',overlay=canOverlay&&el('sxOverlay').checked===true;
   const known=rows.every(x=>x.profit!=null),shown=overlay&&known;
   el('sxOverlayWrap').hidden=!canOverlay;
-  el('sxTrendLegend').textContent=(metric==='revenue'?'매출':metric==='profit'?'매출총이익':'판매량')+(partial?' · 마지막 구간 집계 중(점선)':n===12?' · 선택일까지 집계':' · 마감 기준');
+  const mode=el('sxChartMode')?.value||'cumulative',bucket=n===1?'시간별':n===12?'월별':'일별';
+  const metricLabel=metric==='revenue'?'매출':metric==='profit'?'매출총이익':'판매량';
+  el('sxTrendLegend').textContent=(mode==='cumulative'?'기간 누적':bucket)+' '+metricLabel+(partial?' · 마지막 구간 집계 중('+ (mode==='bar'?'연한 막대':'점선')+')':n===12?' · 선택일까지 집계':' · 마감 기준');
   el('sxTrendLegend').dataset.metric=metric;
   el('sxProfitLegend').hidden=!shown;
   if(overlay&&!known)el('sxTrendLegend').textContent+=' · 원가 누락으로 이익 비교 보류';
   el('sxTitle').textContent=el('sxMetric').selectedOptions[0].text+' 추이';
   el('sxTotal').textContent=missing?'원가 누락':unit(sum(rows,metric));
-  const mode=el('sxChartMode')?.value||'cumulative';
-  if(mode==='cumulative')el('sxTrendLegend').textContent='기간 누적 · '+el('sxTrendLegend').textContent;else if(mode==='bar')el('sxTrendLegend').textContent=el('sxTrendLegend').textContent.replace('(점선)','(연한 막대)');
+  const totalLabel=el('sxTotalLabel');
+  if(totalLabel)totalLabel.textContent=(n===1?'하루 합계 · '+ymd(new Date(now)):'기간 합계 · '+ymd(steps[0])+' ~ '+ymd(new Date(now)));
   const graph=el('sxGraph');graph.replaceChildren();graph.onclick=null;graph.onkeydown=null;el('sxHint').textContent='';
   if(missing)graph.innerHTML='<div class="noSales">판매 원가가 누락된 기간이에요.</div>';
   if(!missing){
@@ -4327,8 +4332,16 @@ const suite=(()=>{
  };
  el('sxClose').onclick=()=>dlg.close();
  el('sxPlan').onchange=()=>{access();overview();renderProducts();updatePlanUI()};
- el('sxMetric').onchange=el('sxDays').onchange=el('sxOverlay').onchange=overview;
- if(el('sxChartMode'))el('sxChartMode').onchange=overview;
+ function chartChoice(){
+  if(!valid())return;
+  prefs.chartDays=el('sxDays').value;
+  prefs.chartMode=el('sxChartMode')?.value||'cumulative';
+  prefs.chartMetric=el('sxMetric').value;
+  prefs.chartOverlay=el('sxOverlay').checked;
+  savePrefs();overview();
+ }
+ el('sxMetric').onchange=el('sxDays').onchange=el('sxOverlay').onchange=chartChoice;
+ if(el('sxChartMode'))el('sxChartMode').onchange=chartChoice;
  new MutationObserver(()=>{if(valid())overview()}).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
  // Draw at the actual CSS size so text and lines remain sharp at every screen width.
  const observedPlots=new Map(),plotSignatures=new WeakMap();
@@ -4561,7 +4574,7 @@ const suite=(()=>{
   const metrics={revenue:'매출',profit:'매출총이익',quantity:'판매량'};
   const periods=[['day','하루'],['7','7일'],['30','30일'],['90','90일'],['month','한 달'],['year','1년'],['all','전체'],['custom','직접 설정']];
   if(!['1','7','30','90'].includes(range))periods.splice(2,0,[range,range==='12'?'최근 12개월':'최근 '+range+'일']);
-  surface.innerHTML='<div class="vTools"><div class="vTabs" id="vPeriods" aria-label="조회 기간">'+periods.map(([k,v])=>'<button data-period="'+k+'">'+v+'</button>').join('')+'</div><div class="sxFlex" id="vDates"><button id="vPrev" aria-label="이전 기간">‹</button><label id="vDate"></label><button id="vNext" aria-label="다음 기간">›</button></div></div><div class="vMetricCards" id="vMetrics" aria-label="그래프 지표">'+Object.entries(metrics).filter(([k])=>level||k==='revenue').map(([k,v])=>'<button data-measure="'+k+'"><small>'+v+'</small></button>').join('')+'</div><div class="dx-date-range" id="vCustom" hidden><label>시작일 <input type="date" id="vCustomStart"></label><label>종료일 <input type="date" id="vCustomEnd"></label><button id="vCustomApply">조회</button><small id="vCustomError" role="status"></small></div><div class="dx-chart-mode-row" id="vModeRow"><label>그래프 <select id="vChartMode"><option value="cumulative">기간 누적</option><option value="bar">구간별 막대</option><option value="line">구간별 추이</option></select></label></div><div id="vResult"></div>';
+  surface.innerHTML='<div class="vTools"><div class="vTabs" id="vPeriods" aria-label="조회 기간">'+periods.map(([k,v])=>'<button data-period="'+k+'">'+v+'</button>').join('')+'</div><div class="sxFlex" id="vDates"><button id="vPrev" aria-label="이전 기간">‹</button><label id="vDate"></label><button id="vNext" aria-label="다음 기간">›</button></div></div><div class="vMetricCards" id="vMetrics" aria-label="그래프 지표">'+Object.entries(metrics).filter(([k])=>level||k==='revenue').map(([k,v])=>'<button data-measure="'+k+'"><small>'+v+'</small></button>').join('')+'</div><div class="dx-date-range" id="vCustom" hidden><label>시작일 <input type="date" id="vCustomStart"></label><label>종료일 <input type="date" id="vCustomEnd"></label><button id="vCustomApply">조회</button><small id="vCustomError" role="status"></small></div><div class="dx-chart-mode-row" id="vModeRow"><label>그래프 <select id="vChartMode"><option value="cumulative">기간 누적</option><option value="line">구간별 선</option><option value="bar">구간별 막대</option></select></label></div><div id="vResult"></div>';
   el('vMetrics').hidden=rank;el('vModeRow').hidden=rank;el('vChartMode').value=mode;el('vChartMode').onchange=()=>{mode=el('vChartMode').value;render()};
   for(const k of ['Start','End']){const input=el('vCustom'+k);input.min='1900-01-01';input.max=ymd(now);input.value=custom[k.toLowerCase()]}
   el('vCustomApply').onclick=()=>{const start=el('vCustomStart').value,end=el('vCustomEnd').value;const days=(Date.parse(end)-Date.parse(start))/86400000;
